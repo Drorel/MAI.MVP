@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAI</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5d9e'/%3E%3Cpath d='M8 23V9l8 9 8-9v14' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style nonce="{{nonce}}">
+:root { color-scheme: light dark; --ink: #1d2430; --muted: #566072; --line: #d6dbe3; --bg: #f4f6f9; --card: #fff;
+  --accent: #2f5d9e; --on-accent: #fff; --soft: #e8eef7; --bad: #a12a2a; --bad-soft: #fbeeee; --good: #2c6b3a; --good-soft: #eaf4ec; }
+@media (prefers-color-scheme: dark) { :root { --ink: #e7ebf2; --muted: #a3adbd; --line: #3a4353; --bg: #171b22; --card: #20262f;
+  --accent: #8db4ea; --on-accent: #10151d; --soft: #2a3546; --bad: #f0a0a0; --bad-soft: #3a2526; --good: #97d3a6; --good-soft: #20342a; } }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+bdi { white-space: nowrap; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 1px solid var(--accent); border-radius: 6px; padding: 7px 16px; background: var(--card); color: var(--accent); }
+button.main { background: var(--accent); color: var(--on-accent); }
+button.bad { border-color: var(--bad); color: var(--bad); }
+button.link { border: 0; padding: 2px 4px; background: none; text-decoration: underline; text-underline-offset: 3px; }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.shell { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100vh; }
+nav { background: var(--card); border-inline-end: 1px solid var(--line); padding: 20px 12px; display: flex; flex-direction: column; gap: 2px;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+nav .brand { font-size: 22px; font-weight: 700; padding: 0 12px 14px; }
+nav .brand small { font-size: 13px; font-weight: 400; color: var(--muted); }
+nav h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0; padding: 4px 12px; }
+nav button { border: 0; background: none; color: var(--ink); text-align: start; padding: 8px 12px; overflow-wrap: anywhere; }
+nav button:hover { background: var(--soft); }
+nav button[aria-current=page] { background: var(--soft); color: var(--accent); font-weight: 600; }
+nav .add { color: var(--accent); }
+[dir=ltr] nav button, [dir=ltr] h1, [dir=ltr] ul.rows b { text-align: left; }
+[dir=rtl] nav button, [dir=rtl] h1 { text-align: right; }
+nav .gap { flex: 1; min-height: 16px; }
+main { padding: 26px 32px 48px; max-width: 820px; width: 100%; }
+h1 { font-size: 24px; line-height: 1.25; margin: 0; overflow-wrap: anywhere; }
+h2 { font-size: 18px; margin: 0; }
+.path, .hint, .limit { color: var(--muted); font-size: 14px; }
+.path { margin: 2px 0 0; overflow-wrap: anywhere; }
+[dir=rtl] .path { text-align: right; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 28px 0 10px; }
+ul.rows { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+ul.rows > li { display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; padding: 12px 16px; }
+ul.rows > li + li { border-top: 1px solid var(--line); }
+ul.rows b { display: block; overflow-wrap: anywhere; }
+[dir=rtl] ul.rows b { text-align: right; }
+ul.rows .actions { display: flex; gap: 4px; flex: none; }
+ul.rows .wrong { color: var(--bad); }
+.empty { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 18px; }
+.empty p { margin: 0 0 12px; }
+.note { border-radius: 8px; padding: 11px 16px; margin: 16px 0 0; }
+.note.good { background: var(--good-soft); color: var(--good); }
+.note.bad { background: var(--bad-soft); color: var(--bad); }
+.note small { display: block; overflow-wrap: anywhere; }
+details.always { margin-top: 28px; }
+details.always .fixed { color: #666; font-size: 13px; white-space: nowrap; }
+details.always h3 { font-size: 15px; margin: 18px 0 6px; }
+details.always > summary { font-size: 18px; font-weight: 600; cursor: pointer; margin-bottom: 10px; }
+.foot { margin-top: 36px; }
+form { display: grid; gap: 18px; margin-top: 20px; }
+label, .label { display: block; font-weight: 600; margin-bottom: 4px; }
+label .hint, .label .hint { font-weight: 400; }
+input[type=text], select, textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); }
+textarea { resize: vertical; min-height: 64px; }
+textarea.code { min-height: 300px; font: 14px/1.5 Consolas, monospace; }
+.box { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 16px; }
+.checks label { display: flex; gap: 9px; align-items: baseline; font-weight: 400; margin: 0; padding: 4px 0; }
+.says { background: var(--soft); border-radius: 8px; padding: 11px 16px; }
+.buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+.with-button { display: flex; gap: 8px; }
+.with-button input { flex: 1; min-width: 0; }
+.with-button button { flex: none; }
+form details > summary { cursor: pointer; color: var(--accent); }
+form details > div { display: grid; gap: 16px; margin-top: 14px; }
+dialog { border: 1px solid var(--line); border-radius: 10px; padding: 22px; max-width: 460px; background: var(--card); color: var(--ink); }
+dialog::backdrop { background: rgb(10 15 25 / .45); }
+dialog p { margin: 10px 0 20px; }
+.closed { max-width: 460px; margin: 18vh auto; text-align: center; padding: 0 20px; }
+#help { position: fixed; top: 0; bottom: 0; inset-inline-end: 0; width: 360px; background: var(--card); border-inline-start: 1px solid var(--line);
+  overflow-y: auto; padding: 18px 18px 40px; z-index: 5; box-shadow: 0 0 18px rgb(10 15 25 / .12); }
+body.with-help .shell { margin-inline-end: 360px; }
+#help .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+#help h2 { font-size: 20px; } #help h3 { font-size: 15px; margin: 20px 0 6px; color: var(--muted); }
+#help ol { margin: 0; padding-inline-start: 22px; } #help li { margin-bottom: 10px; }
+#help details { border-top: 1px solid var(--line); padding: 8px 0; } #help summary { cursor: pointer; font-weight: 600; }
+#help details p { margin: 6px 0 2px; }
+#help code { font: 13px Consolas, monospace; background: var(--soft); padding: 1px 4px; border-radius: 4px; unicode-bidi: isolate; }
+#help .missing { display: block; color: var(--muted); font-size: 13px; }
+#help .end { background: var(--soft); border-radius: 8px; padding: 10px 14px; margin-top: 22px; font-size: 14px; }
+#help .end p { margin: 0 0 6px; }
+.help-shown { outline: 3px solid #e0a100 !important; outline-offset: 3px; box-shadow: 0 0 0 7px rgb(224 161 0 / .28); border-radius: 6px; }
+@media (max-width: 760px) { #help { width: 100%; } body.with-help .shell { margin-inline-end: 0; } }
+@media (max-width: 760px) { .shell { grid-template-columns: 1fr; min-height: 0; } nav { position: static; height: auto; border-inline-end: 0; border-bottom: 1px solid var(--line); } main { padding: 20px 16px 40px; } nav .gap { display: none; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="application/json" id="help-data">{{help}}</script>
+<dialog id="ask"><h2 id="ask-title"></h2><p id="ask-body"></p><div class="buttons"><button id="ask-yes"></button><button id="ask-no"></button></div></dialog>
+<script nonce="{{nonce}}">
+"use strict";
+const TEXT = {
+he: {
+  projects: "פרויקטים", add: "הוספת פרויקט", settings: "הגדרות", help: "עזרה", helpNow: "מה עושים כאן עכשיו", faq: "שאלות נפוצות",
+  helpGeneral: "שאלות כלליות", showMe: "הראה לי", notHere: "זה לא מופיע במסך הזה עכשיו.", helpEnd: "הלוח רק מסביר ומראה. הוא לא משנה שום דבר.", helpClose: "סגירת העזרה", yours: "הכללים שלך", addRule: "הוספת כלל",
+  noRules: "עדיין אין לך כללים בפרויקט הזה. כלל הוא משהו שהעוזר חייב לעשות בכל שיחה, למשל: לסיים כל תשובה בצעד הבא.",
+  always: "הכללים המובנים של MAI", removeRule: "הסרה", restore: "החזרה", fixed: "קבוע: אי אפשר להסיר",
+  removedRules: "כללים מובנים שהסרת מהפרויקט הזה", removedNote: "הוסר: MAI לא אוכף אותו בפרויקט הזה.",
+  builtinOff: (t) => `הכלל "${t}" הוסר מהפרויקט הזה. פתח שיחה חדשה כדי שהשינוי יחול.`,
+  builtinOn: (t) => `הכלל "${t}" הוחזר. פתח שיחה חדשה כדי שהשינוי יחול.`, shared: "כללים שחלים על כל הפרויקטים", edit: "עריכה", del: "מחיקה", notActive: "לא פעיל: MAI לא הצליח לקרוא את הכלל.",
+  otherProblems: "יש כללים בקבצים אחרים ש-MAI לא הצליח לקרוא:", unverified: "המתודולוגיה המותקנת לא עברה אימות. הרץ שוב את Install-MAI.cmd.",
+  worksIn: "פעיל ב:", remove: "הסרת MAI מהפרויקט", cancel: "ביטול", save: "שמירה", saved: "הכלל נשמר ופעיל מעכשיו. כדי שהעוזר יקרא אותו, פתח שיחה חדשה.", savedTold: "הכלל נשמר. MAI לא בודק אותו; כדי שהעוזר יקבל אותו, פתח שיחה חדשה.",
+  retry: "לנסות שוב", more: "כללים נוספים של הפרויקט, מקובץ ‎.mai/rules.json", unreadable: "MAI לא מצליח לקרוא את קובץ הכללים של הפרויקט, ולכן הכללים שבו לא פעילים. פתח אותו בפנקס הרשימות ושמור אותו שוב בקידוד UTF-8.",
+  changedKept: "קובץ הכללים השתנה בינתיים, ולכן הכלל עוד לא נשמר. מה שכתבת עדיין כאן. לחץ שוב על שמירה כדי לשמור אותו.",
+  changedRule: "הכלל הזה עצמו השתנה בינתיים בקובץ, ולכן עוד לא נשמר. מה שכתבת עדיין כאן. לחיצה נוספת על שמירה תחליף את הנוסח שבקובץ.",
+  changedGone: "קובץ הכללים השתנה בינתיים, והכלל הזה כבר לא נמצא בו כמו שהיה. מה שכתבת עדיין כאן, ושמירה תוסיף אותו ככלל חדש.",
+  locked: "אין גישה לקובץ הכללים של הפרויקט. אולי הוא פתוח בתוכנה אחרת. סגור אותה ונסה שוב.", loose: "חלק ממה שכתוב בקובץ הכללים לא פעיל:",
+  replaceTitle: "להחליף את מה שכתבת?", replaceBody: "הטקסט שכתבת בטופס יוחלף.", replaceYes: "להחליף",
+  wholeWords: "MAI מחפש את המילים עצמן, לא את המשמעות. מילה באנגלית נמצאת רק כמילה שלמה; מילה בעברית נמצאת גם בתוך מילה ארוכה יותר. כדאי לכתוב גם צורות נוספות, למשל: הושלם, הושלמה.",
+  deleted: "הכלל נמחק. שיחה שכבר פתוחה תמשיך להכיר את הנוסח שלו.", settingsSaved: "ההגדרה נשמרה.", removed: "MAI הוסר מהפרויקט.",
+  delTitle: t => `למחוק את הכלל "${t}"?`, delBody: "MAI יפסיק לאכוף אותו מיד.", delYes: "מחיקת הכלל",
+  removeTitle: n => `להסיר את MAI מהפרויקט "${n}"?`, removeBody: "בפרויקט הזה MAI יפסיק לתת את המתודולוגיה, לאכוף את הכללים ולעצור פעולות לפני אישור. הכללים והסיכומים שלך נשמרים, ואפשר להוסיף את הפרויקט שוב.", removeYes: "הסרה מהפרויקט",
+  leaveTitle: "לצאת בלי לשמור?", leaveBody: "השינויים שעשית לא נשמרו.", leaveYes: "יציאה בלי שמירה",
+  first: "ברוך הבא ל-MAI", firstBody: "בחר את תיקיית הפרויקט שבה אתה עובד עם Claude, Codex או Gemini (Antigravity). MAI יתחיל לפעול שם בשיחה הבאה.",
+  folder: "תיקיית הפרויקט", choose: "בחירת תיקייה", which: "באיזו אפליקציה אתה עובד שם?", addButton: "הוספה",
+  added: "הפרויקט נוסף. פתח שיחה חדשה בדיוק בתיקייה הזו. אם האפליקציה שואלת אם אתה סומך על התיקייה, אשר: בלי זה MAI לא פועל. התשובה הראשונה איטית יותר, כי העוזר קורא קודם את המתודולוגיה.",
+  start: {"claude-code": "ב-Claude: פתח את השיחה בדיוק בתיקייה הזו. בתיקייה שבתוכה Claude לא מפעיל את MAI.",
+    codex: "ב-Codex צריך אישור חד-פעמי: פתח שיחה בתיקייה הזו, כתוב \u2066/hooks\u2069 ואשר את ארבע הפעולות של MAI. עד אז MAI לא פועל שם. אחרי עדכון של MAI ייתכן ש-Codex יבקש שוב.",
+    antigravity: "ב-Gemini (Antigravity): פתח את השיחה בדיוק בתיקייה הזו ואשר שאתה סומך עליה. העוזר אומר בתשובה הראשונה ש-MAI פעיל; אם הוא לא אומר, MAI לא פועל שם, ו-Antigravity לא מראה על כך הודעה."},
+  newRule: "כלל חדש", editRule: "עריכת כלל", example: "להתחיל מדוגמה", blank: "כלל ריק", title: "שם הכלל", titleHint: "כך הוא יופיע ברשימה",
+  required: "מה העוזר צריך לעשות", does: "מה MAI עושה", words: "מילים או ביטויים, מופרדים בפסיק", regex: "תבנית (regex)", toRegex: "לכתוב כתבנית", toWords: "לכתוב כמילים",
+  reply: "התשובה מפרה את הכלל כשמופיע בה", replyHint: "ריק = כל תשובה", unless: "אלא אם מופיע בה גם", prompt: "ההודעה שלך מכילה", requires: "הקובץ שחייב להתעדכן", requiresHint: "ביחס לתיקיית הפרויקט, למשל Status.md",
+  intents: "אילו פעולות", paths: "אילו קבצים", pathsHint: "תיקייה, למשל Approved , או סוג קובץ בכל התיקיות, למשל \u2066**/*.md\u2069 . מופרדים בפסיק. בשם שיש בו פסיק, כתוב ? במקום הפסיק", commands: "פקודות שמכילות", commandsHint: "כמילה שלמה: deploy לא ימצא deployment", failure: "מה העוזר מקבל כשהכלל מופר", failureHint: "ריק = הטקסט של ״מה העוזר צריך לעשות״",
+  more: "עוד פרטים", id: "מזהה הכלל", trigger: "מתי הכלל חל", evidence: "איך רואים שהכלל קוים", asText: "הכלל הזה כולל דברים שהטופס לא מציג, ולכן עורכים אותו כטקסט.",
+  inWords: "כלומר: ", language: "השפה של MAI", summary: "סיכום בסוף שיחה", version: "גרסה",
+  languages: {auto: "לפי השפה שבה אני כותב", he: "עברית", en: "English"}, summaries: {ask: "לשאול אותי בסוף כל שיחה", always: "לסכם תמיד", never: "לא לסכם"},
+  settingsAll: "ההגדרות חלות על כל הפרויקטים.", closed: "MAI נסגר", closedBody: "כדי לפתוח אותו שוב, לחץ על האייקון של MAI בשולחן העבודה או בתפריט התחל.",
+  actions: [["", [["", "רק להגיד לעוזר. MAI לא בודק"]]],
+    ["בדיקת התשובות של העוזר", [["reply:correct", "להחזיר לתיקון תשובה שמפרה את הכלל"], ["reply:warn", "להודיע לי כשתשובה מפרה את הכלל"]]],
+    ["בדיקה כשהעוזר משנה קבצים", [["turn:correct", "לדרוש שקובץ מסוים יתעדכן גם הוא"], ["turn:warn", "להודיע לי אם קובץ מסוים לא עודכן"]]],
+    ["ההודעות שלי", [["prompt:remind", "להזכיר לעוזר את הכלל כשאני כותב על הנושא"]]],
+    ["פעולות", [["approve:write", "לעצור עד שאכתוב MAI approve write"], ["approve:publish", "לעצור עד שאכתוב MAI approve publish"], ["approve:push", "לעצור עד שאכתוב MAI approve push"], ["approve:config", "לעצור עד שאכתוב MAI approve config"], ["deny", "לחסום"], ["warn", "לאפשר, ולהודיע לי"]]]],
+  intentNames: {"filesystem.write": "יצירה או שינוי של קובץ", "filesystem.delete": "מחיקת קובץ בכלי הקבצים של העוזר", "external.publish": "שליחה או פרסום מחוץ למחשב", "shell.uncertain": "פקודה שנשמעת כמו פרסום, ו-MAI לא בטוח", "git.publish": "העלאה למאגר משותף (push)", "git.local_commit": "שמירת גרסה (commit)", "git.local": "שינויי git מקומיים אחרים", "shell.local": "כל פקודה מקומית אחרת"},
+  says: {"": "העוזר מקבל את הכלל בתחילת כל שיחה, ו-MAI לא בודק אותו.", none: w => `כל תשובה שלא מופיע בה ${w}`, has: w => `תשובה שמופיע בה ${w}`, not: w => `ולא מופיע בה ${w}`, pattern: "ביטוי לפי התבנית", or: " או ",
+    "reply:correct": w => `${w} תוחזר לעוזר לתיקון, עד פעמיים.`, "reply:warn": w => `על ${w} תקבל הודעה.`,
+    "turn:correct": f => `כשהעוזר משנה קבצים ולא מעדכן את ${f}, MAI מחזיר אותו לעדכן, עד פעמיים.`, "turn:warn": f => `כשהעוזר משנה קבצים ולא מעדכן את ${f}, תקבל הודעה.`,
+    "prompt:remind": w => `כשמופיע בהודעה שלך ${w}, העוזר מקבל תזכורת לכלל.`, deny: "פעולה שמתאימה לכל מה שמילאת תיחסם.", warn: "פעולה שמתאימה לכל מה שמילאת תתבצע, ותקבל הודעה.", approve: "פעולה שמתאימה לכל מה שמילאת תחכה לשורת אישור ממך.",
+    files: "הכלל חל על כלי הקבצים של העוזר, ולא על שינוי שהעוזר עושה בפקודה. כך משתנים בדרך כלל קובצי Word ו-Excel, ולכן כדאי לשמור עותק של מסמך חשוב."},
+  errors: {path: "נתיב לא יכול להכיל את החלקים . או .. . כתוב את התיקייה עצמה, למשל Approved.", id: "מזהה הכלל: אותיות באנגלית, ספרות ומקף, מתחיל באות. למשל MY-001.", title: "חסר שם לכלל.", required: "חסר מה העוזר צריך לעשות.", "reply-match": "מלא לפחות אחד: מה מפר את הכלל, או מה מראה שהוא קוים.", "prompt-match": "מלא אילו מילים בהודעה שלך מעלות את הכלל.", requires: "חסר הקובץ שחייב להתעדכן.", "action-match": "בחר לפחות פעולה, קובץ או פקודה.", "paths-intents": "קבצים מתאימים רק לפעולות על קבצים. בטל את הפעולות האחרות, או מחק את רשימת הקבצים.", "commands-files": "פקודה לא מתאימה יחד עם קבצים או עם פעולות על קבצים: כלל כזה לא יתפוס כלום. צור שני כללים נפרדים.", "mai-path": "MAI מותקן בתיקייה שיש רווחים בשם שלה, והאפליקציה לא תוכל להפעיל אותו משם.", pattern: "התבנית אינה תקינה.", action: "בחר מה MAI עושה.", "id-taken": "המזהה הזה כבר בשימוש. בחר מזהה אחר.", "not-read": "MAI לא יכול לקרוא את הכלל כך. הכלל לא נשמר.", "not-kept": "חלק ממה שכתבת לא יישמר נכון. נסה בלי סימנים מיוחדים בתחילת השדה או בסופו.", others: "השינוי היה פוגע בכלל אחר, ולכן לא נשמר.", "one-rule": "הטקסט חייב להכיל כלל אחד בדיוק, שמתחיל בשורה ## מזהה — שם.", changed: "קובץ הכללים השתנה בינתיים, ולכן שום דבר לא נשמר. הרשימה עודכנה. נסה שוב.", file: "אין גישה לקובץ הכללים. שום דבר לא נשמר.", folder: "התיקייה לא נמצאה. בחר תיקייה קיימת.", "folder-too-wide": "התיקייה הזו רחבה מדי. בחר את התיקייה של הפרויקט עצמו.", platform: "בחר לפחות אפליקציה אחת.", "app-settings": "קובץ ההגדרות של האפליקציה בפרויקט הזה פגום או חסום. תקן אותו ונסה שוב.", choosing: "חלון הבחירה כבר פתוח.", "no-folder-window": "חלון הבחירה לא נפתח. כתוב את הנתיב של התיקייה.", "no-project": "MAI כבר לא פעיל בפרויקט הזה.", "fixed-rule": "את הכלל הזה אי אפשר להסיר.", "not-installed": "ההתקנה של MAI פגומה. הרץ שוב את Install-MAI.cmd.", unexpected: "משהו השתבש. הפעולה לא הושלמה."},
+  examples: [
+    {title: "כל תשובה מסתיימת בצעד הבא", required: "לסיים כל תשובה בשורה שמתחילה במילים: הצעד הבא.", action: "reply:correct", unless: "הצעד הבא"},
+    {title: "לא אומרים ״בוצע״ בלי להראות בדיקה", required: "כשאתה אומר שמשהו הושלם, הראה באותה תשובה מה בדקת ומה הייתה התוצאה. אם לא בדקת, אמור זאת.", action: "reply:correct", reply: "הושלם, הושלמה, בוצע, תוקן, תוקנה, done, completed, fixed", unless: "בדקתי, נבדק, בדיקה, הרצתי, תוצאה, תוצאות, checked, tested, result, results"},
+    {title: "המלצה באה עם נימוק וחלופה", required: "כשאתה ממליץ, תן את הסיבה ולפחות חלופה אחת.", action: "reply:correct", reply: "ממליץ, ממליצה, ההמלצה, recommend, recommended, recommendation", unless: "חלופה, חלופות, לחלופין, alternative, alternatives, alternatively"},
+    {title: "מסמכים לפי התבנית של הארגון", required: "להשתמש בתבנית ובמונחים המאושרים של הארגון, ולציין מקור לכל עובדה.", action: "prompt:remind", prompt: "דוח, סיכום, סיכומים, מסמך, מסמכים, הצעה, הצעת, report, reports, summary, document, documents"},
+    {title: "לשאול ולא לנחש", required: "כשבקשה אינה ברורה, לשאול שאלה אחת קצרה לפני שמתחילים.", action: ""},
+    {title: "מסמכים מאושרים משתנים רק באישורי", required: "להציע את השינוי ולחכות לאישור שלי.", action: "approve:write", intents: ["filesystem.write"], paths: ["Approved/**"]}]
+},
+en: {
+  projects: "Projects", add: "Add a project", settings: "Settings", help: "Help", helpNow: "What to do here now", faq: "Common questions",
+  helpGeneral: "General questions", showMe: "Show me", notHere: "This is not on the screen right now.", helpEnd: "The panel only explains and shows. It changes nothing.", helpClose: "Close help", yours: "Your rules", addRule: "Add a rule",
+  noRules: "You have no rules in this project yet. A rule is something the assistant must do in every conversation, for example: end every reply with the next step.",
+  always: "MAI's built-in rules", removeRule: "Remove", restore: "Restore", fixed: "Fixed: cannot be removed",
+  removedRules: "Built-in rules you removed from this project", removedNote: "Removed: MAI does not enforce it in this project.",
+  builtinOff: (t) => `"${t}" was removed from this project. Open a new conversation for the change to apply.`,
+  builtinOn: (t) => `"${t}" was restored. Open a new conversation for the change to apply.`, shared: "Rules for all projects", edit: "Edit", del: "Delete", notActive: "Not active: MAI could not read this rule.",
+  otherProblems: "Rules in other files that MAI could not read:", unverified: "The installed methodology did not pass its check. Run Install-MAI.cmd again.",
+  worksIn: "Active in:", remove: "Remove MAI from this project", cancel: "Cancel", save: "Save", saved: "The rule is saved and active from now on. Open a new conversation so that the assistant reads it.", savedTold: "The rule is saved. MAI does not check it; open a new conversation so that the assistant gets it.",
+  retry: "Try again", more: "More rules of this project, from its file .mai/rules.json", unreadable: "MAI cannot read the project's rules file, so the rules in it are not active. Open it in Notepad and save it again with the encoding UTF-8.",
+  changedKept: "The rules file changed in the meantime, so the rule is not saved yet. What you wrote is still here. Press Save again to save it.",
+  changedRule: "This rule itself changed in the file in the meantime, so it is not saved yet. What you wrote is still here. Pressing Save again replaces the version in the file.",
+  changedGone: "The rules file changed in the meantime, and this rule is no longer in it as it was. What you wrote is still here; Save adds it as a new rule.",
+  locked: "The project's rules file cannot be opened. Another program may be using it. Close that program and try again.", loose: "Part of what the rules file says is not active:",
+  replaceTitle: "Replace what you wrote?", replaceBody: "The text you typed in the form will be replaced.", replaceYes: "Replace",
+  wholeWords: "MAI looks for the words themselves, not the meaning. An English word is found only as a whole word; a Hebrew word is found inside a longer one too. Add other forms, for example: result, results.",
+  deleted: "The rule is deleted. A conversation that is already open still knows its text.", settingsSaved: "The setting is saved.", removed: "MAI was removed from the project.",
+  delTitle: t => `Delete the rule "${t}"?`, delBody: "MAI stops enforcing it at once.", delYes: "Delete the rule",
+  removeTitle: n => `Remove MAI from the project "${n}"?`, removeBody: "In this project MAI stops giving the methodology, enforcing the rules and holding actions until you approve. Your rules and summaries are kept, and you can add the project again.", removeYes: "Remove from the project",
+  leaveTitle: "Leave without saving?", leaveBody: "Your changes are not saved.", leaveYes: "Leave without saving",
+  first: "Welcome to MAI", firstBody: "Choose the project folder where you work with Claude, Codex or Gemini (Antigravity). MAI starts there in your next conversation.",
+  folder: "Project folder", choose: "Choose folder", which: "Which app do you use there?", addButton: "Add",
+  added: "The project is added. Open a new conversation in exactly this folder. If the app asks whether you trust the folder, say yes: MAI does not work there until you do. The first reply is slower, because the assistant reads the methodology first.",
+  start: {"claude-code": "In Claude: open the conversation in exactly this folder. In a folder inside it, Claude does not run MAI.",
+    codex: "Codex needs your approval once: open a conversation in this folder, write /hooks and approve MAI's four hooks. MAI does not work there until you do. After an update of MAI, Codex may ask again.",
+    antigravity: "In Gemini (Antigravity): open the conversation in exactly this folder and trust it when asked. The assistant says in its first reply that MAI is active; if it does not, MAI is not running there, and Antigravity shows no message about it."},
+  newRule: "New rule", editRule: "Edit rule", example: "Start from an example", blank: "Blank rule", title: "Name of the rule", titleHint: "as it appears in the list",
+  required: "What the assistant must do", does: "What MAI does", words: "words or phrases, separated by commas", regex: "pattern (regex)", toRegex: "Write as a pattern", toWords: "Write as words",
+  reply: "A reply breaks the rule when it contains", replyHint: "empty = every reply", unless: "unless it also contains", prompt: "Your message contains", requires: "The file that must be updated", requiresHint: "relative to the project folder, for example Status.md",
+  intents: "Which actions", paths: "Which files", pathsHint: "a folder, for example Approved , or a file type in all folders, for example **/*.md , separated by commas. In a name that has a comma, write ? instead of it", commands: "Commands that contain", commandsHint: "as a whole word: deploy does not find deployment", failure: "What the assistant is told when the rule is broken", failureHint: "empty = the text of “What the assistant must do”",
+  more: "More details", id: "Rule ID", trigger: "When the rule applies", evidence: "How you can see it was followed", asText: "This rule has parts the form does not show, so it is edited as text.",
+  inWords: "In short: ", language: "MAI's language", summary: "Summary at the end of a conversation", version: "Version",
+  languages: {auto: "The language I write in", he: "עברית", en: "English"}, summaries: {ask: "Ask me at the end of each conversation", always: "Always summarize", never: "Never summarize"},
+  settingsAll: "The settings apply to all projects.", closed: "MAI is closed", closedBody: "To open it again, use the MAI icon on the desktop or in the Start menu.",
+  actions: [["", [["", "Only tell the assistant. MAI does not check"]]],
+    ["Check the assistant's replies", [["reply:correct", "Send back a reply that breaks the rule"], ["reply:warn", "Tell me when a reply breaks the rule"]]],
+    ["Check when the assistant changes files", [["turn:correct", "Require a certain file to be updated too"], ["turn:warn", "Tell me when a certain file was not updated"]]],
+    ["My messages", [["prompt:remind", "Remind the assistant when I write about the subject"]]],
+    ["Actions", [["approve:write", "Wait until I write MAI approve write"], ["approve:publish", "Wait until I write MAI approve publish"], ["approve:push", "Wait until I write MAI approve push"], ["approve:config", "Wait until I write MAI approve config"], ["deny", "Block"], ["warn", "Allow, and tell me"]]]],
+  intentNames: {"filesystem.write": "Creating or changing a file", "filesystem.delete": "Deleting a file with the assistant's file tools", "external.publish": "Sending or publishing outside this computer", "shell.uncertain": "A command that sounds like publishing, and MAI is not sure", "git.publish": "Pushing to a shared repository", "git.local_commit": "Saving a version (commit)", "git.local": "Other local git changes", "shell.local": "Any other local command"},
+  says: {"": "The assistant gets the rule at the start of each conversation, and MAI does not check it.", none: w => `every reply that does not contain ${w}`, has: w => `a reply that contains ${w}`, not: w => `and does not contain ${w}`, pattern: "what the pattern describes", or: " or ",
+    "reply:correct": w => `${w} goes back to the assistant to be corrected, up to twice.`, "reply:warn": w => `you are told about ${w}.`,
+    "turn:correct": f => `when the assistant changes files but not ${f}, MAI sends it back to update it, up to twice.`, "turn:warn": f => `when the assistant changes files but not ${f}, you are told.`,
+    "prompt:remind": w => `when your message contains ${w}, the assistant is reminded of the rule.`, deny: "an action that matches everything you filled in is blocked.", warn: "an action that matches everything you filled in runs, and you are told.", approve: "an action that matches everything you filled in waits for your approval line.",
+    files: "The rule covers the assistant's file tools, not a change the assistant makes with a command. Word and Excel files are usually changed that way, so keep a copy of an important document."},
+  errors: {path: "A path cannot have . or .. as a part. Write the folder itself, for example Approved.", id: "Rule ID: English letters, digits and hyphens, starting with a letter. For example MY-001.", title: "The rule has no name.", required: "Fill in what the assistant must do.", "reply-match": "Fill in at least one: what breaks the rule, or what shows it was followed.", "prompt-match": "Fill in the words in your message that bring up the rule.", requires: "Fill in the file that must be updated.", "action-match": "Choose at least an action, a file or a command.", "paths-intents": "Files only go with file actions. Clear the other actions, or the list of files.", "commands-files": "A command does not go together with files or file actions: such a rule would never catch anything. Make two separate rules.", "mai-path": "MAI is installed in a folder with spaces in its name, and the app could not start it from there.", pattern: "The pattern is not valid.", action: "Choose what MAI does.", "id-taken": "This ID is already in use. Choose another one.", "not-read": "MAI cannot read the rule like this. It was not saved.", "not-kept": "Part of what you wrote would not be kept correctly. Try without special characters at the start or end of a field.", others: "The change would damage another rule, so it was not saved.", "one-rule": "The text must hold exactly one rule, starting with a line ## ID — name.", changed: "The rules file changed in the meantime, so nothing was saved. The list is updated. Try again.", file: "The rules file cannot be used. Nothing was saved.", folder: "The folder was not found. Choose an existing folder.", "folder-too-wide": "This folder is too wide. Choose the folder of the project itself.", platform: "Choose at least one app.", "app-settings": "The app's settings file in this project is damaged or locked. Fix it and try again.", choosing: "The folder window is already open.", "no-folder-window": "The folder window did not open. Type the folder's path.", "no-project": "MAI is no longer active in this project.", "fixed-rule": "This rule cannot be removed.", "not-installed": "The MAI installation is damaged. Run Install-MAI.cmd again.", unexpected: "Something went wrong. The action was not completed."},
+  examples: [
+    {title: "Every reply ends with the next step", required: "End every reply with a line that starts with: Next step.", action: "reply:correct", unless: "next step"},
+    {title: "No “done” without showing a check", required: "When you say something is done, show in the same reply what you checked and the result. If you did not check, say so.", action: "reply:correct", reply: "done, completed, finished, fixed", unless: "checked, tested, ran, result, results"},
+    {title: "A recommendation comes with a reason and an alternative", required: "When you recommend something, give the reason and at least one alternative.", action: "reply:correct", reply: "recommend, recommended, recommendation", unless: "alternative, alternatives, alternatively, trade-off, trade-offs"},
+    {title: "Documents follow the organization's template", required: "Use the organization's approved template and terms, and name a source for every fact.", action: "prompt:remind", prompt: "report, reports, summary, document, documents, proposal, proposals"},
+    {title: "Ask, don't guess", required: "When a request is unclear, ask one short question before starting.", action: ""},
+    {title: "Approved documents change only with my approval", required: "Propose the change and wait for my approval.", action: "approve:write", intents: ["filesystem.write"], paths: ["Approved/**"]}]
+}};
+const APPS = {"claude-code": "Claude", "codex": "Codex", "antigravity": "Gemini (Antigravity)"};
+const USES = {reply: ["reply", "unless"], turn: ["requires"], prompt: ["prompt"], deny: ["intents", "paths", "commands"], warn: ["intents", "paths", "commands"], approve: ["intents", "paths", "commands"]};
+const kindOf = a => a.split(":")[0];
+
+let key = sessionStorage.getItem("mai-key"), state = null, view = {name: "start"}, project = null, note = null, dirty = false, T = TEXT.he;
+const app = document.getElementById("app");
+
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(props)) {
+    if (name.startsWith("on")) node.addEventListener(name.slice(2), value);
+    else if (typeof value === "boolean") node[name] = value;
+    else if (value !== null && value !== undefined) node.setAttribute(name === "className" ? "class" : name, value);
+  }
+  node.append(...children.flat().filter(c => c !== null && c !== undefined && c !== false));
+  return node;
+}
+
+// The lines the user types stay in one piece, left to right, inside Hebrew.
+const typed = text => text.split(/(MAI (?:approve [a-z]+|override \S+))/).map((part, i) => i % 2 ? el("bdi", {dir: "ltr"}, part) : part);
+
+class Refused extends Error { constructor(code, detail) { super(code); this.code = code; this.detail = detail; } }
+async function call(name, data = {}) {
+  let answer;
+  try {
+    answer = await fetch("/api/" + name, {method: "POST", headers: {"Content-Type": "application/json", "X-MAI-Key": key || ""}, body: JSON.stringify(data)});
+  } catch { closed(); throw new Refused("closed"); }
+  if (answer.status === 403) { closed(); throw new Refused("closed"); }
+  const value = await answer.json();
+  if (!answer.ok) throw new Refused(value.error, value.detail);
+  return value;
+}
+function problem(error) {
+  if (error.code === "closed") return;
+  note = {bad: true, text: T.errors[error.code] || T.errors.unexpected, detail: ["not-read", "pattern", "app-settings", "mai-path", "file", "others", "unexpected"].includes(error.code) ? error.detail : ""};
+}
+const isClosed = error => error.code === "closed";
+let over = false;
+function closed() {
+  over = true; dirty = false;
+  if (typeof setHelp === "function" && helpOpen) setHelp(false);
+  app.replaceChildren(el("div", {className: "closed"}, el("h1", {}, T.closed), el("p", {}, T.closedBody)));
+}
+
+// Nothing could be read at all, so there is no project list to show.
+function stuck() {
+  app.replaceChildren(el("div", {className: "closed"}, el("h1", {}, "MAI"), drawNote(),
+    el("p", {}, el("button", {className: "main", onclick: () => go({name: "project"})}, T.retry))));
+}
+
+function confirmed(title, body, yes, bad) {
+  const box = document.getElementById("ask"), ok = document.getElementById("ask-yes"), no = document.getElementById("ask-no");
+  document.getElementById("ask-title").textContent = title;
+  document.getElementById("ask-body").textContent = body;
+  ok.textContent = yes; ok.className = bad ? "bad" : "main"; no.textContent = T.cancel;
+  return new Promise(resolve => {
+    let answer = false;
+    ok.onclick = () => { answer = true; box.close(); };
+    no.onclick = () => box.close();
+    box.onclose = () => resolve(answer);
+    box.showModal(); no.focus();
+  });
+}
+
+let latest = 0;
+async function go(next, keepNote) {
+  // Decided before any wait: a second click must not land in another project.
+  const wanted = next.project || (project && project.id);
+  if (dirty && !await confirmed(T.leaveTitle, T.leaveBody, T.leaveYes)) return;
+  const mine = ++latest;
+  dirty = false;
+  if (!keepNote) note = null;
+  try {
+    const fresh = await call("state");
+    if (mine !== latest) return;
+    state = fresh;
+    T = TEXT[state.language];
+    document.documentElement.lang = state.language;
+    document.documentElement.dir = state.language === "he" ? "rtl" : "ltr";
+  } catch (error) { if (isClosed(error) || mine !== latest) return; problem(error); if (!state) { stuck(); return; } }
+  const known = state.projects.find(p => p.id === wanted) || state.projects[0];
+  let found = null;
+  if (known) {
+    try { found = {...await call("project", {project: known.id}), name: known.name}; }
+    catch (error) { if (isClosed(error) || mine !== latest) return; problem(error); note.text = `${known.name}: ${note.text}`; }
+  }
+  if (mine !== latest) return;
+  project = found;
+  if (next.name === "rule" && project && project.id !== wanted) next = {name: "project"};
+  view = !project && ["project", "rule"].includes(next.name) ? {name: "add"} : next;
+  draw(); scrollTo(0, 0);
+}
+
+function draw() {
+  if (over) return;
+  const pages = {project: drawProject, add: drawAdd, settings: drawSettings, rule: drawRule};
+  const current = (on) => on ? {"aria-current": "page"} : {};
+  app.replaceChildren(el("div", {className: "shell"},
+    el("nav", {},
+      el("div", {className: "brand"}, "MAI"),
+      state.projects.length ? el("h2", {}, T.projects) : null,
+      state.projects.map(p => el("button", {onclick: () => go({name: "project", project: p.id}), title: p.path, dir: "auto", ...current(project && p.id === project.id && ["project", "rule"].includes(view.name))}, p.name)),
+      el("button", {className: "add", onclick: () => go({name: "add"}), ...current(view.name === "add")}, "+ " + T.add),
+      el("div", {className: "gap"}),
+      el("button", {onclick: toggleHelp, "aria-expanded": String(helpOpen), "aria-controls": "help", title: "F1", "data-help": "help-button"}, T.help),
+      el("button", {onclick: () => go({name: "settings"}), ...current(view.name === "settings")}, T.settings)),
+    el("main", {}, pages[view.name]())));
+  drawHelp();
+}
+const drawNote = () => el("div", {id: "note", role: "status"}, note ? el("div", {className: "note " + (note.bad ? "bad" : "good")}, note.text, note.detail ? el("small", {dir: "ltr"}, note.detail) : null) : null);
+function showNote() { const old = document.getElementById("note"); if (old) { old.replaceWith(drawNote()); if (note) document.getElementById("note").scrollIntoView({block: "nearest"}); } }
+
+function drawProject() {
+  const row = (title, effect, actions, wrong) => el("li", {}, el("div", {}, el("b", {dir: "auto"}, title), el("span", {className: wrong ? "wrong" : ""}, typed(effect))), actions || null);
+  const mine = project.rules.map((rule, index) => row(rule.title, rule.problem ? T.notActive : rule.effect,
+    el("div", {className: "actions"},
+      el("button", {className: "link", "aria-label": `${T.edit}: ${rule.title}`, onclick: () => go({name: "rule", index})}, T.edit),
+      el("button", {className: "link", "aria-label": `${T.del}: ${rule.title}`, onclick: () => deleteRule(rule, index)}, T.del)), rule.problem));
+  const add = el("button", {className: "main", "data-help": "add-rule", onclick: () => go({name: "rule", index: null})}, T.addRule);
+  return [
+    el("h1", {dir: "auto"}, project.name), el("p", {className: "path", dir: "ltr"}, project.path),
+    el("p", {className: "path", dir: "auto", "data-help": "works-in"}, T.worksIn + " " + project.platforms.map(p => APPS[p] || p).join(", ")),
+    project.platforms.map(p => T.start[p] ? el("p", {className: "hint", ...(p === "codex" ? {"data-help": "start-codex"} : p === "antigravity" ? {"data-help": "start-antigravity"} : {})}, T.start[p]) : null),
+    project.platforms.includes("codex") ? mark("codex") : null, project.platforms.includes("antigravity") ? mark("antigravity") : null,
+    drawNote(),
+    project.verified ? null : [mark("unverified"), el("div", {className: "note bad", "data-help": "unverified"}, T.unverified)],
+    el("div", {className: "head"}, el("h2", {}, T.yours), mine.length ? add : null),
+    project.unreadable ? [mark("rules-unreadable"), el("div", {className: "note bad", "data-help": "rules-problem"}, project.locked ? T.locked : T.unreadable, el("small", {dir: "ltr"}, project.unreadable))]
+      : mine.length ? [mark("has-rules"), el("ul", {className: "rows", "data-help": "rules-list"}, mine)] : [mark("no-rules"), el("div", {className: "empty"}, el("p", {}, T.noRules), add)],
+    project.shared.length ? [el("div", {className: "head"}, el("h2", {}, T.shared)), el("ul", {className: "rows"}, project.shared.map(([t, e]) => row(t, e)))] : null,
+    project.loose.length ? el("div", {className: "note bad"}, T.loose, project.loose.map(p => el("small", {dir: "ltr"}, p))) : null,
+    project.more.length ? [el("div", {className: "head"}, el("h2", {}, T.more)), el("ul", {className: "rows"}, project.more.map(([t, e]) => row(t, e)))] : null,
+    project.other_problems.length ? el("div", {className: "note bad"}, T.otherProblems, project.other_problems.map(p => el("small", {dir: "ltr"}, p))) : null,
+    el("details", {className: "always", open: true, "data-help": "builtin-rules"}, el("summary", {}, T.always),
+      el("ul", {className: "rows"}, project.always.filter(r => !r.removed).map(r => row(r.title, r.text,
+        r.removable ? el("div", {className: "actions"}, el("button", {className: "link", "aria-label": `${T.removeRule}: ${r.title}`, onclick: () => setBuiltin(r, false)}, T.removeRule))
+          : r.fixed ? el("div", {className: "actions"}, el("span", {className: "fixed"}, T.fixed)) : null))),
+      project.always.some(r => r.removed) ? [mark("removed-rules"), el("h3", {"data-help": "removed-rules"}, T.removedRules), el("ul", {className: "rows"}, project.always.filter(r => r.removed).map(r => row(r.title, T.removedNote,
+        el("div", {className: "actions"}, el("button", {className: "link", "aria-label": `${T.restore}: ${r.title}`, onclick: () => setBuiltin(r, true)}, T.restore)))))] : null,
+      el("p", {className: "limit"}, project.limit)),
+    el("div", {className: "foot"}, el("button", {className: "link bad", "data-help": "remove-project", onclick: removeProject}, T.remove)),
+  ].flat(2).filter(Boolean);
+}
+
+async function deleteRule(rule, index) {
+  if (!await confirmed(T.delTitle(rule.title), T.delBody, T.delYes, true)) return;
+  try { await call("delete-rule", {project: project.id, revision: project.revision, index}); note = {text: T.deleted}; } catch (error) { problem(error); }
+  await go({name: "project"}, true);
+}
+async function setBuiltin(rule, on) {
+  try { await call("builtin", {project: project.id, rule: rule.id, on}); note = {text: on ? T.builtinOn(rule.title) : T.builtinOff(rule.title)}; } catch (error) { problem(error); }
+  await go({name: "project"}, true);
+}
+async function removeProject() {
+  if (!await confirmed(T.removeTitle(project.name), T.removeBody, T.removeYes, true)) return;
+  try { await call("remove-project", {project: project.id}); note = {text: T.removed}; } catch (error) { problem(error); }
+  await go({name: "project"}, true);
+}
+
+function drawAdd() {
+  const first = !state.projects.length;
+  const path = el("input", {type: "text", id: "path", dir: "ltr", spellcheck: "false"});
+  const boxes = Object.entries(APPS).map(([id, name], i) => el("label", {}, el("input", {type: "checkbox", value: id, checked: i === 0}), name));
+  const choose = el("button", {type: "button", onclick: async () => {
+    choose.disabled = true;
+    try { const picked = (await call("choose-folder")).path; if (picked) path.value = picked; note = null; } catch (error) { problem(error); }
+    choose.disabled = false; showNote();
+  }, "data-help": "choose-folder"}, T.choose);
+  const submit = async event => {
+    event.preventDefault();
+    try {
+      const done = await call("add-project", {path: path.value, platforms: boxes.map(b => b.querySelector("input")).filter(b => b.checked).map(b => b.value)});
+      note = {text: T.added};
+      await go({name: "project", project: done.project}, true);
+    } catch (error) { problem(error); showNote(); }
+  };
+  return [el("h1", {}, first ? T.first : T.add), el("p", {}, T.firstBody), first ? mark("first-run") : null, drawNote(),
+    el("form", {onsubmit: submit, noValidate: true},
+      el("div", {}, el("label", {for: "path"}, T.folder), el("div", {className: "with-button"}, path, choose)),
+      el("div", {className: "checks", role: "group", "aria-labelledby": "which", "data-help": "apps"}, el("div", {className: "label", id: "which"}, T.which), boxes),
+      el("div", {className: "buttons"}, el("button", {className: "main", "data-help": "add-button"}, T.addButton)))];
+}
+
+function drawSettings() {
+  const choice = (name, title, names) => el("div", {}, el("label", {for: name}, title),
+    el("select", {id: name, onchange: async event => {
+      try { await call("settings", {[name]: event.target.value}); note = {text: ""}; await go({name: "settings"}, true); note = {text: T.settingsSaved}; } catch (error) { problem(error); }
+      showNote();
+    }}, Object.entries(names).map(([value, text]) => el("option", {value, selected: state.settings[name] === value}, text))));
+  return [el("h1", {}, T.settings), el("p", {className: "hint"}, T.settingsAll), note && note.text ? drawNote() : el("div", {id: "note", role: "status"}),
+    el("form", {onsubmit: e => e.preventDefault()}, helpName(choice("language", T.language, T.languages), "language"), helpName(choice("summary", T.summary, T.summaries), "summary")),
+    el("p", {className: "hint foot"}, `${T.version} ${state.version}`)];
+}
+
+function emptyForm(values = {}) {
+  const words = text => ({mode: "words", text: text || ""});
+  return {id: project.next_id, title: "", trigger: "", required: "", evidence: "", failure: "", action: "", requires: "", intents: [], paths: [], ...values,
+    reply: words(values.reply), unless: words(values.unless), prompt: words(values.prompt), commands: words(values.commands)};
+}
+
+// The same pattern that MAI makes from words when it saves them (rules_file.to_pattern).
+function asPattern(text, command) {
+  const edge = c => /[A-Za-z0-9]/.test(c) ? "\\b" : "";
+  const words = text.split(",").map(w => w.trim()).filter(Boolean);
+  const one = w => edge(w[0]) + w.split(/\s+/).map(p => p.replace(/[\\^$.*+?()[\]{}|\-#&~]/g, "\\$&")).join("\\s+") + edge(w.at(-1));
+  return words.length ? (command ? "(?i)" : "") + words.map(one).join("|") : "";
+}
+
+function drawRule() {
+  const rule = view.index === null ? null : project.rules[view.index];
+  const raw = rule && !rule.form;
+  let form = rule ? structuredClone(rule.form) : emptyForm();
+  if (rule && form && form.failure === form.required) form.failure = "";  // it follows the text above
+  let revision = project.revision, offered = project.next_id, typed = false, example = "";
+  const changed = () => { dirty = typed = true; };
+  const replace = () => confirmed(T.replaceTitle, T.replaceBody, T.replaceYes);
+  const text = raw ? el("textarea", {className: "code", id: "text", dir: "auto", "aria-label": T.editRule, oninput: changed, "data-help": "rule-text"}, rule.text) : null;
+
+  const field = (name, label, hint, area) => el("div", {}, el("label", {for: "f-" + name}, label, hint ? el("span", {className: "hint"}, " — " + hint) : null),
+    el(area ? "textarea" : "input", {id: "f-" + name, type: area ? null : "text", dir: ["id", "requires"].includes(name) ? "ltr" : "auto", oninput: e => { form[name] = e.target.value; changed(); say(); }}));
+  const setValue = node => { const input = node.querySelector("input,textarea"); input.value = form[input.id.slice(2)]; return node; };
+  const pattern = (name, label, hint) => {
+    const value = form[name], isPattern = value.mode === "pattern";
+    if (isPattern && name === "commands") hint = "";  // it is about words
+    const input = el("input", {type: "text", id: "f-" + name, dir: isPattern ? "ltr" : "auto", oninput: e => { value.text = e.target.value; changed(); say(); }});
+    input.value = value.text;
+    return el("div", {}, el("label", {for: "f-" + name}, label, el("span", {className: "hint"}, ` — ${isPattern ? T.regex : T.words}${hint ? ". " + hint : ""}`)), input,
+      el("button", {type: "button", className: "link", onclick: async () => {
+        if (!isPattern) { value.words = value.text; value.text = asPattern(value.text, name === "commands"); }
+        else {
+          const words = value.words || "";
+          if (value.text && value.text !== asPattern(words, name === "commands") && !await replace()) return;
+          value.text = words;
+        }
+        value.mode = isPattern ? "words" : "pattern"; changed(); match(); document.getElementById("f-" + name).focus();
+      }}, isPattern ? T.toWords : T.toRegex));
+  };
+  const box = el("div", {"data-help": "match"}), says = el("div", {className: "says", "aria-live": "polite"}), body = el("div", {});
+
+  function say() {
+    const S = T.says, words = v => v.mode === "pattern" ? S.pattern : v.text.split(",").map(w => w.trim()).filter(Boolean).map(w => `"${w}"`).join(S.or);
+    const a = form.action, kind = kindOf(a);
+    let out = S[a];
+    if (kind === "reply") {
+      const has = words(form.reply), not = words(form.unless);
+      out = has || not ? S[a](!has ? S.none(not) : not ? `${S.has(has)} ${S.not(not)}` : S.has(has)) : "";
+    } else if (kind === "turn") out = form.requires.trim() ? S[a](form.requires.trim()) : "";
+    else if (kind === "prompt") out = words(form.prompt) ? S[a](words(form.prompt)) : "";
+    else if (kind === "approve") out = S.approve;
+    const files = out && ["approve", "deny", "warn"].includes(kind) && (form.paths.some(p => p.trim()) || form.intents.some(i => i.startsWith("filesystem.")));
+    says.hidden = !out;
+    says.textContent = out ? T.inWords + out + (files ? " " + S.files : "") : "";
+  }
+  function match() {
+    const kind = kindOf(form.action), uses = USES[kind] || [], parts = [];
+    if (uses.includes("reply")) parts.push(pattern("reply", T.reply, T.replyHint), pattern("unless", T.unless));
+    if (uses.includes("prompt")) parts.push(pattern("prompt", T.prompt));
+    if (uses.includes("requires")) parts.push(setValue(field("requires", T.requires, T.requiresHint)));
+    if (uses.includes("intents")) {
+      parts.push(el("div", {className: "checks", role: "group", "aria-labelledby": "intents"}, el("div", {className: "label", id: "intents"}, T.intents),
+        Object.entries(T.intentNames).map(([id, name]) => el("label", {}, el("input", {type: "checkbox", checked: form.intents.includes(id), onchange: e => { form.intents = e.target.checked ? [...form.intents, id] : form.intents.filter(i => i !== id); changed(); say(); }}), name))));
+      const paths = el("input", {type: "text", id: "f-paths", dir: "ltr", oninput: e => { form.paths = e.target.value.split(","); changed(); say(); }});
+      paths.value = form.paths.join(", ");
+      parts.push(el("div", {}, el("label", {for: "f-paths"}, T.paths, el("span", {className: "hint"}, " — " + T.pathsHint)), paths), pattern("commands", T.commands, T.commandsHint));
+    }
+    if (parts.length && (kind === "reply" || kind === "prompt")) parts.unshift(el("div", {className: "hint"}, T.wholeWords));
+    if ((form.action && kind !== "prompt") || form.failure) parts.push(setValue(field("failure", T.failure, T.failureHint, true)));
+    box.className = parts.length ? "box" : "";
+    box.replaceChildren(...parts, kind === "reply" ? mark("kind-reply") : ["approve", "deny", "warn"].includes(kind) ? mark("kind-action") : "");
+    say();
+    drawHelp();
+  }
+  function fields() {
+    const action = el("select", {id: "f-action", onchange: e => { form.action = e.target.value; changed(); match(); }},
+      T.actions.map(([group, items]) => { const options = items.map(([value, name]) => el("option", {value, selected: form.action === value}, name)); return group ? el("optgroup", {label: group}, options) : options; }).flat());
+    const examples = rule ? null : el("div", {"data-help": "example"}, mark("new-rule"), el("label", {for: "example"}, T.example),
+      el("select", {id: "example", onchange: async e => {
+        const list = e.target, id = form.id, picked = list.value;
+        if (typed && !await replace()) { list.value = example; return; }
+        form = emptyForm(picked === "" ? {} : T.examples[+picked]); form.id = id;
+        example = picked; typed = false; dirty = picked !== "";
+        fields();
+        const again = document.getElementById("example"); again.value = picked; again.focus();
+      }},
+        el("option", {value: ""}, T.blank), T.examples.map((x, i) => el("option", {value: String(i)}, x.title))));
+    body.replaceChildren(el("form", {onsubmit: save, noValidate: true, id: "rule"}, examples,
+      setValue(field("title", T.title, T.titleHint)), helpName(setValue(field("required", T.required, "", true)), "required"),
+      el("div", {"data-help": "does"}, el("label", {for: "f-action"}, T.does), action), box, says,
+      el("details", {}, el("summary", {}, T.more), el("div", {}, setValue(field("id", T.id)), setValue(field("trigger", T.trigger)), setValue(field("evidence", T.evidence)))),
+      buttons()));
+    match();
+  }
+  const buttons = () => el("div", {className: "buttons"}, el("button", {className: "main", "data-help": "save"}, T.save), el("button", {type: "button", onclick: () => go({name: "project"})}, T.cancel));
+  // The rules file changed while the user was writing: keep the text, and aim at the file as it is now.
+  async function refresh() {
+    try {
+      project = {...await call("project", {project: project.id}), name: project.name};
+      revision = project.revision;
+      let text = T.changedKept;
+      if (rule) {
+        const same = project.rules.findIndex(r => r.text === rule.text), byId = project.rules.filter(r => r.id === rule.id);
+        view.index = same >= 0 ? same : byId.length === 1 ? project.rules.indexOf(byId[0]) : null;
+        if (same < 0) text = view.index === null ? T.changedGone : T.changedRule;
+      }
+      else if (form.id === offered) { form.id = offered = project.next_id; document.getElementById("f-id").value = form.id; }
+      note = {bad: true, text};
+    } catch (error) { problem(error); }
+  }
+  async function save(event) {
+    event.preventDefault();
+    const button = event.submitter; if (button) button.disabled = true;
+    try {
+      const done = await call("save-rule", {project: project.id, revision, index: view.index, ...(raw ? {text: text.value} : {form})});
+      dirty = false; note = {text: done.enforced ? T.saved : T.savedTold};
+      await go({name: "project"}, true);
+    } catch (error) {
+      if (error.code === "changed") await refresh(); else problem(error);
+      if (button) button.disabled = false;
+      showNote();
+    }
+  }
+  if (raw) body.replaceChildren(mark("as-text"), el("p", {}, T.asText), el("form", {onsubmit: save}, text, buttons())); else fields();
+  const top = el("div", {}, el("h1", {}, rule ? T.editRule : T.newRule), el("p", {className: "path", dir: "auto"}, project.name), body, drawNote());
+  return [top];
+}
+
+// ---- help panel (window help design): it only explains and shows. It sends nothing, saves nothing
+// and fills nothing; its text comes inside the page (#help-data), the same answers as the user guides.
+const HELP = JSON.parse(document.getElementById("help-data").textContent);
+const helpBox = el("aside", {id: "help", hidden: true});
+document.body.append(helpBox);
+let helpOpen = false, helpShown = null, helpTimer = 0;
+// A mark of the screen's state, for the help's "when" and "unless".
+function mark(name) { return el("span", {hidden: true, "data-help-state": name}); }
+function helpName(node, name) { node.setAttribute("data-help", name); return node; }
+const marked = name => !!app.querySelector(`[data-help-state="${name}"]`);
+const fits = item => (!item.when || marked(item.when)) && (!item.unless || !marked(item.unless));
+// The help markup as nodes: `code`, **bold** and new lines; never as HTML.
+function helpText(text) {
+  const out = [];
+  text.split("\n").forEach((line, i) => {
+    if (i) out.push(el("br"));
+    for (const part of line.split(/(`[^`\n]+`|\*\*[^*\n]+\*\*)/)) {
+      if (!part) continue;
+      if (part.startsWith("`") && part.endsWith("`") && part.length > 1) out.push(el("code", {dir: "ltr"}, part.slice(1, -1)));
+      else if (part.startsWith("**") && part.endsWith("**") && part.length > 3) out.push(el("b", {}, part.slice(2, -2)));
+      else out.push(part);
+    }
+  });
+  return out;
+}
+function showMe(name, missing) {
+  const target = app.querySelector(`[data-help="${name}"]`);
+  if (!target || target.closest("[hidden]")) { missing.textContent = T.notHere; return; }
+  missing.textContent = "";
+  for (let section = target.closest("details"); section; section = section.parentElement.closest("details")) section.open = true;
+  if (matchMedia("(max-width: 760px)").matches) setHelp(false);
+  if (helpShown) helpShown.classList.remove("help-shown");
+  clearTimeout(helpTimer);
+  helpShown = target;
+  target.classList.add("help-shown");
+  target.scrollIntoView({block: "center", behavior: "smooth"});
+  helpTimer = setTimeout(() => { target.classList.remove("help-shown"); helpShown = null; }, 6000);
+}
+function drawHelp() {
+  if (!helpOpen) return;
+  const language = state ? state.language : T === TEXT.en ? "en" : "he";
+  const words = id => HELP.answers[id][language];
+  const show = item => {
+    if (!item.show) return [];
+    const missing = el("span", {className: "missing", role: "status"});
+    return [" ", el("button", {type: "button", className: "link", onclick: () => showMe(item.show, missing)}, T.showMe), missing];
+  };
+  // A question the user opened stays open when the panel is drawn again (a change on the screen).
+  const opened = new Set([...helpBox.querySelectorAll("details[open]")].map(d => d.dataset.id));
+  const ask = item => el("details", {open: opened.has(item.id), "data-id": item.id}, el("summary", {}, helpText(words(item.id).q)), el("p", {}, helpText(words(item.id).a)), show(item));
+  const screen = HELP.screens[view.name] || {steps: [], questions: []};
+  const steps = screen.steps.filter(fits);
+  helpBox.setAttribute("aria-label", T.help);
+  helpBox.replaceChildren(...[
+    el("div", {className: "top"}, el("h2", {}, T.help), el("button", {type: "button", className: "link", onclick: () => setHelp(false)}, T.helpClose)),
+    steps.length ? [el("h3", {}, T.helpNow), el("ol", {}, steps.map(item => el("li", {}, helpText(words(item.id).a), show(item))))] : null,
+    el("h3", {}, T.faq), screen.questions.filter(fits).map(ask),
+    el("h3", {}, T.helpGeneral), HELP.general.map(ask),
+    el("div", {className: "end"}, el("p", {}, helpText(words("g.more").a)), el("p", {}, T.helpEnd))].flat(2).filter(Boolean));
+}
+function setHelp(open) {
+  helpOpen = open;
+  helpBox.hidden = !open;
+  helpBox.setAttribute("aria-label", T.help);
+  document.body.classList.toggle("with-help", open);
+  for (const button of document.querySelectorAll('[data-help="help-button"]')) button.setAttribute("aria-expanded", String(open));
+  drawHelp();
+}
+const toggleHelp = () => setHelp(!helpOpen);
+addEventListener("keydown", event => { if (event.key === "F1" && !over && !document.getElementById("ask").open) { event.preventDefault(); toggleHelp(); } });
+// ---- end of help panel
+
+async function listen() {
+  try {
+    const answer = await fetch("/api/open", {method: "POST", headers: {"Content-Type": "application/json", "X-MAI-Key": key}, body: "{}"});
+    if (answer.ok) { const reader = answer.body.getReader(); while (!(await reader.read()).done); }
+  } catch { }
+  closed();
+}
+addEventListener("beforeunload", event => { if (dirty) event.preventDefault(); });
+
+(async () => {
+  T = TEXT[(navigator.language || "he").startsWith("he") ? "he" : "en"];
+  const once = location.hash.slice(1);
+  if (once) {
+    history.replaceState(null, "", "/");
+    try {
+      const answer = await fetch("/api/enter", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({once})});
+      if (answer.ok) { key = (await answer.json()).key; sessionStorage.setItem("mai-key", key); }
+    } catch { }
+  }
+  if (!key) { closed(); return; }
+  listen();
+  await go({name: "project"});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -I check_mai.py *)",
+      "Bash(python -I check_mai.py)",
+      "Bash(py -3 -I check_mai.py *)",
+      "Bash(py -3 -I check_mai.py)",
+      "PowerShell(python -I check_mai.py *)",
+      "PowerShell(python -I check_mai.py)",
+      "PowerShell(py -3 -I check_mai.py *)",
+      "PowerShell(py -3 -I check_mai.py)"
+    ],
+    "deny": [
+      "Edit(~/AppData/Local/MAI/**)",
+      "Edit(//**/.mai/**)",
+      "Edit(/.claude/**)",
+      "Edit(/AGENTS.md)",
+      "Edit(/CLAUDE.md)",
+      "Edit(/check_mai.py)",
+      "Bash(git push *)",
+      "Bash(git push)",
+      "Bash(gh *)",
+      "PowerShell(git push *)",
+      "PowerShell(git push)",
+      "PowerShell(gh *)"
+    ]
+  }
+}

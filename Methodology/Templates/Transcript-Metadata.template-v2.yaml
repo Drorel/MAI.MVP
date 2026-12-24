@@ -1,0 +1,40 @@
+schema_version: 2
+conversation_id: C<N>
+conversation_date: YYYY-MM-DD
+
+source:
+  platform: ChatGPT
+  environment: work_mode
+
+export:
+  date: YYYY-MM-DD
+  method: unknown
+  tool_version: unknown
+  original_filename: ""
+
+integrity:
+  sha256: ""
+  original_retained_by: human
+  original_unchanged: true
+  preserved_through_cutoff: "END OF CONVERSATION — C<N>"
+
+structure:
+  natural_start: unknown
+  natural_end: unknown
+  participant_roles: unknown
+  chronological_order: unknown
+  timestamps: unknown
+  attachments_and_links: unknown
+  tool_actions_and_results: unknown
+  branches_regenerations_or_duplicates: unknown
+  suspected_truncation_or_omission: unknown
+  user_assistant_alignment: unknown
+  classification: adequate_with_qualifications
+  notes: []
+
+assessments:
+  type_1_filename: C<N>-Type-1-Assessment.md
+  type_1_timing: integrated_closure_before_marker
+  type_1_evidence_boundary: immediately_before_type_1
+  type_2_filename: null
+  type_2_recommended: false

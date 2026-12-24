@@ -1,0 +1,34 @@
+MAI 0.5.0 - עזרה והדרכה / Help and training
+===========================================
+(English below)
+
+המדריך:       לחיצה כפולה על Guide-HE.html
+שיחת עזרה:    לחיצה כפולה על Open-Help-in-Claude.cmd
+              Claude ישאל אם לפתוח את התיקייה. אשר, ושאל כל שאלה על MAI.
+              ב-Codex: פתח שיחה חדשה ובחר את התיקייה הזו.
+
+אם קיבלת קובץ zip, חלץ אותו קודם: לחיצה ימנית, ואז Extract All.
+שמור את התיקייה במקום קבוע, למשל במסמכים.
+אם Windows מציג אזהרה על קובץ לא מוכר, זה מפני שהקובץ אינו חתום דיגיטלית.
+המשך רק אם קיבלת אותו ממקור שאתה סומך עליו: More info ואז Run anyway.
+
+העזרה לא מתקינה כלום ולא משנה את MAI. את MAI עצמו מתקינים מחבילת
+ההתקנה MAI-Setup-v0.5.0.zip.
+MAI עובד עם Claude, Codex ו-Gemini (Antigravity). שיחת העזרה היא ב-Claude או ב-Codex.
+
+
+The guide:          double-click Guide-EN.html
+Help conversation:  double-click Open-Help-in-Claude.cmd
+                    Claude asks whether to open the folder. Say yes, and ask
+                    anything about MAI.
+                    In Codex: open a new conversation and choose this folder.
+
+If you got a zip file, extract it first: right-click it, then Extract All.
+Keep the folder in a permanent place, for example in Documents.
+Windows may warn about an unknown file, because it is not digitally signed.
+Continue only if you trust where you got it: More info, then Run anyway.
+
+This help installs nothing and does not change MAI. MAI itself is installed
+from the package MAI-Setup-v0.5.0.zip.
+MAI works with Claude, Codex and Gemini (Antigravity). The help conversation
+itself is in Claude or Codex.

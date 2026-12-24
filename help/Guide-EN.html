@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAI 0.5.0 user guide</title>
+<style>
+body { font: 17px/1.65 "Segoe UI", Arial, sans-serif; color: #1c2430; background: #fff; max-width: 820px; margin: 0 auto; padding: 28px 22px 70px; }
+h1 { font-size: 30px; margin: 0 0 6px; } h2 { font-size: 23px; margin: 46px 0 10px; border-top: 1px solid #dbe1ea; padding-top: 22px; } h3 { font-size: 18px; margin: 24px 0 4px; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0; } th, td { border: 1px solid #dbe1ea; padding: 8px 10px; text-align: start; vertical-align: top; } th { background: #eef2f8; }
+code { font: 15px Consolas, monospace; background: #eef2f8; padding: 1px 5px; border-radius: 4px; }
+nav { background: #f5f7fb; border-radius: 8px; padding: 12px 18px; } nav a { margin-inline-end: 16px; white-space: nowrap; }
+.note { background: #fff6df; border-radius: 8px; padding: 10px 16px; } a { color: #2457a6; }
+@media print { nav { display: none; } body { font-size: 12pt; } h2 { break-after: avoid; } tr { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<h1>MAI user guide</h1>
+<p>For version 0.5.0. <a href="Guide-HE.html">עברית</a></p>
+<nav>
+<a href="#what">What MAI does</a> <a href="#start">Getting started</a> <a href="#daily">Daily work</a> <a href="#rules">Your own rules</a>
+<a href="#messages">Messages</a> <a href="#problems">Problems</a> <a href="#update">Update and remove</a> <a href="#help">Help conversation</a>
+</nav>
+
+<h2 id="what">What MAI does</h2>
+<p>You keep working with Claude, Codex or Gemini (Antigravity) as usual. MAI runs in the background, only in the folders you added to it, and does five things:</p>
+<ul>
+<li><b>Gives the assistant a working method.</b> At the start of each conversation the assistant reads the methodology PM-001.</li>
+<li><b>Requires a check.</b> After changing files, the assistant must record how it checked the change.</li>
+<li><b>Stops before publishing.</b> Pushing, merging and publishing wait for your approval.</li>
+<li><b>Enforces your own rules.</b> For example: every reply ends with the next step.</li>
+<li><b>Keeps the assistant away from MAI itself.</b> The assistant may not change or delete MAI's files, and no approval opens this. You change rules and settings in the MAI window. A program or command that changes them without naming them is not caught.</li>
+</ul>
+<p>The first four are built-in rules. In the MAI window you can remove any of them from a project, and restore it later. The fifth is fixed.</p>
+<p class="note">MAI is a safety net, not a lock. It recognizes common commands and looks for the words you chose. It does not judge whether an answer is right, and some ways around it are not caught.</p>
+
+<h2 id="start">Getting started</h2>
+<ol>
+<li><b>Install.</b> Double-click <code>Install-MAI.cmd</code>. The MAI window opens. Full instructions are in <code>START-HERE.txt</code> in the installation package.</li>
+<li><b>Add a project.</b> In the MAI window choose the folder you work in, and the app: Claude, Codex, Gemini (Antigravity), or more than one.</li>
+<li><b>New conversation.</b> Open a new conversation in exactly that folder, not in a folder inside it: Claude does not run MAI there, and MAI tells you so when the conversation starts. If the app asks whether you trust the folder, say yes.</li>
+<li><b>Codex only:</b> Codex runs MAI only after you approve it. Type <code>/hooks</code> in the conversation and approve MAI's four hooks. In the app you may also find them under Settings, Hooks.</li>
+<li><b>Gemini (Antigravity) only:</b> open the conversation with <code>agy</code> in exactly that folder and trust the folder when asked. The assistant says in its first reply that MAI is active. If it does not, MAI is not running there: Antigravity goes on without MAI and shows no message about it.</li>
+<li><b>Check that it works.</b> Ask: <i>Is MAI active in this conversation?</i> The assistant should say yes and mention PM-001.</li>
+</ol>
+<p>The first reply in each conversation is slower, because the assistant reads the methodology first. This is normal.</p>
+
+<h2 id="daily">Daily work</h2>
+<p>You do not need to open the MAI window. These are the only things you write to MAI, inside the ordinary conversation, <b>each on its own line</b>:</p>
+<table>
+<tr><th>When</th><th>What to write</th></tr>
+<tr><td>The assistant asked for approval to push</td><td><code>MAI approve push</code></td></tr>
+<tr><td>The assistant asked for approval to merge or publish</td><td><code>MAI approve publish</code></td></tr>
+<tr><td>The assistant asked for approval to change a protected file</td><td><code>MAI approve write</code></td></tr>
+<tr><td>The assistant asked for approval to change the app settings that switch MAI on</td><td><code>MAI approve config</code></td></tr>
+<tr><td>Once without one of your rules</td><td><code>MAI override MY-001 the reason</code></td></tr>
+<tr><td>Once without a recorded check</td><td><code>MAI override checkpoint the reason</code></td></tr>
+</table>
+<ul>
+<li>An approval covers <b>one action</b>, in the turn where you wrote it. If the assistant needs another action, it asks again.</li>
+<li>Before you approve, read what the assistant is about to do. If it is not clear, ask.</li>
+<li>An override needs a reason. You can override a rule that blocks or one that sends a reply back. A rule that waits for approval is not overridden but approved. The ID of a rule, for example MY-001, is shown in the MAI window: Edit, More details.</li>
+<li>When you finish, write <i>done for today</i>. The assistant asks whether to save a short summary, and the next conversation starts from it. You can change this in the settings of the MAI window.</li>
+</ul>
+
+<h2 id="rules">Your own rules</h2>
+<p>In the MAI window: choose the project, press <b>Add a rule</b>, and fill in what the assistant must do and what MAI does. One sentence under the fields says what will happen. Starting from an example is easiest.</p>
+<h3>Which kind to choose</h3>
+<table>
+<tr><th>You want</th><th>Choose in “What MAI does”</th></tr>
+<tr><td>Something to be in every reply, or never to be in one</td><td>Send back a reply that breaks the rule</td></tr>
+<tr><td>Only to know when it happens</td><td>Tell me when a reply breaks the rule</td></tr>
+<tr><td>A certain file to stay current, for example a status page</td><td>Require a certain file to be updated too</td></tr>
+<tr><td>The assistant to remember the rule when you write about a subject</td><td>Remind the assistant when I write about the subject</td></tr>
+<tr><td>To approve before certain files change</td><td>Wait until I write MAI approve write</td></tr>
+<tr><td>Something not to happen</td><td>Block</td></tr>
+<tr><td>Guidance that words cannot check, such as “write simply”</td><td>Only tell the assistant. MAI does not check</td></tr>
+</table>
+<h3>Example 1: every reply ends with the next step</h3>
+<table>
+<tr><td>What the assistant must do</td><td>End every reply with a line that starts with: Next step.</td></tr>
+<tr><td>What MAI does</td><td>Send back a reply that breaks the rule</td></tr>
+<tr><td>A reply breaks the rule when it contains</td><td>(empty: every reply)</td></tr>
+<tr><td>unless it also contains</td><td>next step</td></tr>
+</table>
+<h3>Example 2: no “done” without showing a check</h3>
+<table>
+<tr><td>What the assistant must do</td><td>When you say something is done, show what you checked and the result.</td></tr>
+<tr><td>What MAI does</td><td>Send back a reply that breaks the rule</td></tr>
+<tr><td>A reply breaks the rule when it contains</td><td>done, completed, finished, fixed</td></tr>
+<tr><td>unless it also contains</td><td>checked, tested, result, results</td></tr>
+</table>
+<h3>Example 3: approved documents change only with my approval</h3>
+<table>
+<tr><td>What the assistant must do</td><td>Propose the change and wait for my approval.</td></tr>
+<tr><td>What MAI does</td><td>Wait until I write MAI approve write</td></tr>
+<tr><td>Which actions</td><td>Creating or changing a file</td></tr>
+<tr><td>Which files</td><td>Approved</td></tr>
+</table>
+<p><b>Approved</b> is a folder directly inside the project folder. The rule stops the assistant's file tools. It does <b>not</b> stop a change the assistant makes with a command, which is how Word and Excel files are usually changed. Keep a copy of an important document.</p>
+<h3>Good to know</h3>
+<ul>
+<li><b>After changing your rules, open a new conversation.</b> Checking starts at once, but the assistant reads the rule's text only in a new conversation.</li>
+<li>MAI looks for words, not meaning. Add other forms: result, results. An English word is found only as a whole word.</li>
+<li>Test a new rule: ask the assistant for a reply that breaks it, and see that it goes back to be corrected. A reply goes back up to twice. If that does not help, you are told and the conversation goes on.</li>
+<li>A few short rules are better than many. Each one gives the assistant more to remember.</li>
+<li>The rules are kept in the project folder, in <code>.mai\Project-Rules.md</code>. If you share the folder, you share them too. The assistant may not change this file: rules change only in the MAI window.</li>
+<li><b>MAI's built-in rules</b> are listed under your rules. <b>Remove</b> takes a rule out of this project; it then moves to “Built-in rules you removed from this project”, with <b>Restore</b>. “MAI's files are off-limits to the assistant” cannot be removed.</li>
+</ul>
+
+<h2 id="messages">MAI's messages and what to do</h2>
+<table>
+<tr><th>What you see</th><th>What it means</th><th>What to do</th></tr>
+<tr><td>The assistant asks you to write <code>MAI approve …</code></td><td>MAI stopped an action that needs approval</td><td>If you agree, write the line exactly. If not, tell it what to do instead.</td></tr>
+<tr><td>“the assistant has not read the methodology (PM-001)”</td><td>It did not read it even after two reminders</td><td>Write: read PM-001 in full now.</td></tr>
+<tr><td>“this turn ended without a completion checkpoint”</td><td>Files changed and the assistant did not record how it checked</td><td>Write: check the change and record a checkpoint.</td></tr>
+<tr><td>“the assistant's reply still does not follow a project rule”</td><td>Two corrections did not help</td><td>See whether the words in the rule fit, and whether the rule makes sense for this kind of reply.</td></tr>
+<tr><td>“the assistant's reply did not follow a project rule”, or “MAI rule warning”</td><td>A rule that only tells you</td><td>Read what happened. If it matters, ask the assistant to correct it.</td></tr>
+<tr><td>“not sure whether this command publishes…”</td><td>MAI is not sure, so it did not block</td><td>Read what the assistant ran. If it is not what you want, stop it.</td></tr>
+<tr><td>“MAI enforcement is inactive”</td><td>A fault in MAI. Ordinary work goes on. Do not count on MAI to stop publishing until it is fixed</td><td>Run <code>Install-MAI.cmd</code> again and open a new conversation.</td></tr>
+<tr><td>“the methodology could not be verified”</td><td>A methodology file is missing or was changed</td><td>Run <code>Install-MAI.cmd</code> again and open a new conversation.</td></tr>
+<tr><td>“you may not change or delete MAI's files”</td><td>The assistant tried to change MAI's files, its settings or its installation. This is never allowed, and no approval opens it</td><td>Make the change yourself in the MAI window. If the command only read a file, ask the help conversation for a report to the developers.</td></tr>
+<tr><td>“MAI is not active in this conversation: it was opened in a folder inside the project”</td><td>Claude starts MAI only in the project folder itself</td><td>Open a new conversation in the project folder.</td></tr>
+<tr><td>“override not applied”</td><td>The reason is missing, the rule ID is wrong, or this rule cannot be overridden</td><td>Write on its own line: <code>MAI override MY-001 the reason</code></td></tr>
+</table>
+
+<h2 id="problems">Problems</h2>
+<table>
+<tr><th>The problem</th><th>What to check, in this order</th></tr>
+<tr><td>MAI does not react in the conversation</td><td>1. Was the conversation opened in exactly the folder you added? If you opened it in a folder inside, Claude and Antigravity do not run MAI.<br>2. Is it a new conversation, not one opened before you added the project?<br>3. Did you say that you trust the folder?<br>4. In Codex: did you approve MAI in <code>/hooks</code>?<br>5. Is the right app marked in the MAI window?</td></tr>
+<tr><td>MAI said my line was not taken</td><td>An approval line must be a whole line in its exact form, for example <code>MAI approve push</code>. A line such as “MAI approve push? not yet” approves nothing. Write the line again, alone on its line.</td></tr>
+<tr><td>The installer says the MAI folder is missing</td><td>The zip file was not extracted, or only part of it. Right-click the zip file, choose Extract All, and run <code>Install-MAI.cmd</code> from the extracted folder. MAI brings its own Python: you do not need to install one.</td></tr>
+<tr><td>The installer says to extract the file</td><td>Right-click the zip file and choose Extract All. Run it from the extracted folder.</td></tr>
+<tr><td>MAI stopped working after Python changed</td><td>Run <code>Install-MAI.cmd</code> again. It repairs every project.</td></tr>
+<tr><td>A rule is marked “Not active”</td><td>MAI could not read it. Open it with Edit in the MAI window and correct it. If it is not clear what to correct, delete it and create it again.</td></tr>
+<tr><td>The rule does not work</td><td>1. Did you open a new conversation?<br>2. Are the words in the rule the ones that appear in the reply?<br>3. Did you choose a kind that MAI checks, and not “Only tell the assistant”?</td></tr>
+<tr><td>MAI stopped a harmless command</td><td>This sometimes happens when a command mentions push. If the command is fine, approve it. A command that names MAI's files and does more than read them is always stopped; change MAI in the MAI window. If it happens often, ask the help conversation for a report to the developers.</td></tr>
+<tr><td>The MAI window does not open</td><td>Run <code>Install-MAI.cmd</code> again. It opens the window and renews the icon.</td></tr>
+</table>
+<p>Did not help? Open a <a href="#help">help conversation</a>.</p>
+
+<h2 id="update">Update, move and remove</h2>
+<ul>
+<li><b>Update:</b> run <code>Install-MAI.cmd</code> of the new version and open a new conversation. Projects, rules and summaries are kept. Codex may ask you to approve again in <code>/hooks</code>.</li>
+<li><b>The project moved to another folder:</b> add the new folder in the MAI window. The rules move with the folder; the summaries do not.</li>
+<li><b>Remove from one project:</b> in the MAI window, “Remove MAI from this project”.</li>
+<li><b>Remove from the computer:</b> run <code>Uninstall-MAI.cmd</code> for each project. After the last one it shows you which folder is left to delete.</li>
+</ul>
+
+<h2 id="help">Help conversation</h2>
+<p>The folder that holds this guide is also a help conversation: an assistant that knows MAI and can check what is happening on your computer.</p>
+<ol>
+<li>Double-click <code>Open-Help-in-Claude.cmd</code>. Claude asks whether to open the folder; say yes.</li>
+<li>If it does not open, or if you work with Codex: open a new conversation in the app and choose this folder. In Claude: the Code tab, New, and in the folder menu Open a folder.</li>
+<li>Write what you need, in your own words.</li>
+</ol>
+<p>For example:</p>
+<ul>
+<li>MAI does not react in my project. What should I check?</li>
+<li>Why did MAI stop the assistant?</li>
+<li>I want every document to start with a summary. How do I write such a rule?</li>
+</ul>
+<p><b>What it does not do:</b> it does not change MAI, your rules or your project. It tells you what to do, or drafts a rule that you add in the window. If you found a fault in MAI, it writes a report that you read and send yourself.</p>
+<p><b>Privacy:</b> what the assistant reads in the help conversation is sent to Claude or Codex, as in any other conversation. This includes the names of your folders and your rules.</p>
+</body>
+</html>

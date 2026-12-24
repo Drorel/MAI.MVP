@@ -1,0 +1,107 @@
+MAI - Methodology And I
+=======================
+(English below)
+
+מה זה
+MAI מלווה את השיחות שלך עם Claude, Codex או Gemini (Antigravity): הוא נותן לעוזר שיטת עבודה,
+דורש ממנו לבדוק את מה שעשה, ועוצר לפני פעולות כמו push ופרסום עד שתאשר.
+
+מה צריך
+- Windows 10 או 11, בגרסת 64 ביט.
+- אפליקציית Claude (לשונית Code), Codex או Antigravity CLI של Gemini (agy),
+  מותקנת ומחוברת לחשבון שלך.
+לא צריך להתקין Python: MAI מביא איתו את Python משלו, ולא משנה שום דבר אחר במחשב.
+
+התקנה
+1. לחיצה ימנית על קובץ ה-zip, ואז Extract All (חלץ הכול).
+2. בתיקייה שחולצה, לחיצה כפולה על Install-MAI.cmd.
+   אם Windows מציג אזהרה על קובץ לא מוכר, זה מפני שהקובץ אינו חתום דיגיטלית.
+   המשך רק אם קיבלת אותו ממקור שאתה סומך עליו: More info ואז Run anyway.
+3. חלון MAI נפתח. בחר בו את תיקיית הפרויקט שלך ואת האפליקציה שבה אתה עובד.
+   החלון מציג בקיצור מה MAI אוכף בפרויקט. כדאי לקרוא.
+4. פתח שיחה חדשה בדיוק בתיקייה הזו, ולא בתיקייה שבתוכה: שם Claude לא מפעיל
+   את MAI, ו-MAI מודיע לך על כך. אם האפליקציה שואלת אם אתה סומך על
+   התיקייה, אשר: בלי זה MAI לא פועל. התשובה הראשונה איטית יותר, כי העוזר
+   קורא קודם את המתודולוגיה.
+5. רק ב-Codex: כתוב בשיחה /hooks ואשר את ארבע הפעולות של MAI. עד אז MAI
+   לא פועל ב-Codex. אחרי עדכון של MAI ייתכן ש-Codex יבקש שוב.
+6. רק ב-Gemini (Antigravity): פתח את השיחה עם agy בדיוק בתיקייה הזו ואשר
+   שאתה סומך עליה. העוזר אומר בתשובה הראשונה ש-MAI פעיל. אם לא, MAI לא
+   פועל שם, ו-Antigravity ממשיך בלעדיו בלי הודעה.
+
+חלון MAI
+פותחים אותו מהאייקון MAI בשולחן העבודה או בתפריט התחל. העבודה היומיומית
+לא דורשת אותו. אפשר לעשות בו:
+- כללים: להוסיף, לערוך ולמחוק כללים משלך, במילים רגילות. לכל כלל
+  בוחרים אם MAI בודק אותו בשיחות, או רק מוסר אותו לעוזר. אפשר להתחיל מדוגמה.
+- הכללים המובנים של MAI: להסיר כלל מפרויקט, או להחזיר אותו. את הכלל ששומר
+  על הקבצים של MAI מפני העוזר אי אפשר להסיר.
+- פרויקטים: להוסיף פרויקט, או להסיר ממנו את MAI.
+- הגדרות: השפה, וסיכום בסוף שיחה.
+אחרי שינוי בכללים פתח שיחה חדשה, כדי שהעוזר יקרא אותם.
+כלל שבודק תשובות מחזיר לעוזר תשובה שמפרה אותו, עד פעמיים. הבדיקה מחפשת
+מילים שבחרת; היא רשת ביטחון ולא שופט.
+
+אישורים
+כשהעוזר מבקש, כתוב בשורה נפרדת: MAI approve push (או הנוסח שהוא מציג).
+האישור תקף לפעולה אחת.
+
+עדכון: מריצים את Install-MAI.cmd של הגרסה החדשה, ואז פותחים שיחה חדשה.
+הסרה: מריצים את Uninstall-MAI.cmd ובוחרים את הפרויקט.
+
+
+What it is
+MAI accompanies your conversations with Claude, Codex or Gemini
+(Antigravity): it gives the
+assistant a working method, makes it check what it did, and stops before
+actions such as push and publish until you approve.
+
+What you need
+- Windows 10 or 11, 64-bit.
+- The Claude app (Code tab), Codex, or Gemini's Antigravity CLI (agy),
+  installed and signed in.
+You do not need to install Python: MAI brings its own Python and changes
+nothing else on the computer.
+
+Install
+1. Right-click the zip file and choose Extract All.
+2. In the extracted folder, double-click Install-MAI.cmd.
+   Windows may warn about an unknown file, because it is not digitally
+   signed. Continue only if you trust where you got it: More info, then
+   Run anyway.
+3. The MAI window opens. Choose your project folder there, and the app you
+   use. The window shows in short what MAI enforces in the project. It is
+   worth reading.
+4. Open a new conversation in exactly that folder, not in a folder inside
+   it: Claude does not run MAI there, and MAI tells you so. If the app asks
+   whether you trust the folder, say yes: MAI does not work there until you do. The first reply is
+   slower: the assistant reads the methodology first.
+5. Only in Codex: write /hooks in the conversation and approve MAI's four
+   hooks. MAI does not work in Codex until you do. After an update of MAI,
+   Codex may ask again.
+6. Only in Gemini (Antigravity): open the conversation with agy in exactly
+   that folder and trust it when asked. The assistant says in its first
+   reply that MAI is active. If it does not, MAI is not running there, and
+   Antigravity goes on without it and shows no message.
+
+The MAI window
+Open it from the MAI icon on the desktop or in the Start menu. Daily work
+does not need it. In it you can:
+- Rules: add, edit and delete rules of your own, in ordinary words. For
+  each rule you choose whether MAI checks it in the conversations or only
+  tells it to the assistant. You can start from an example.
+- MAI's built-in rules: remove one from a project, or restore it. The rule
+  that keeps the assistant away from MAI's own files cannot be removed.
+- Projects: add a project, or remove MAI from one.
+- Settings: the language, and the summary at the end of a conversation.
+After changing rules, open a new conversation so that the assistant reads
+them. A rule that checks replies sends a breaking reply back to the
+assistant, up to twice. It looks for the words you chose: a safety net, not
+a judge.
+
+Approvals
+When the assistant asks, write on its own line: MAI approve push (or the
+wording it shows). Each approval covers one action.
+
+Update: run Install-MAI.cmd of the new version, then open a new conversation.
+Remove: run Uninstall-MAI.cmd and choose the project.

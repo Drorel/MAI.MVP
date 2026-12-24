@@ -1,0 +1,221 @@
+{
+  "about": "The one source of MAI's help text: the help panel of the MAI window and the two user guides (help/Guide-HE.html, help/Guide-EN.html, made by tools/make_guides.py). Markup in a text: `code`, **bold**, and a new line. A step or question may name a control of the window (show: its data-help name) and a page condition (when / unless: a data-help-state mark).",
+  "answers": {
+    "add.choose": {
+      "he": {"a": "לחץ **בחירת תיקייה** ובחר את התיקייה שבה אתה עובד עם העוזר: התיקייה של הפרויקט עצמו, לא תיקייה שבתוכו ולא תיקייה שמכילה הרבה פרויקטים."},
+      "en": {"a": "Press **Choose folder** and pick the folder where you work with the assistant: the project's own folder, not a folder inside it and not a folder that holds many projects."}
+    },
+    "add.first": {
+      "he": {"a": "MAI עוד לא פועל באף תיקייה. אחרי שתוסיף פרויקט, הוא יתחיל לפעול שם בשיחה הבאה."},
+      "en": {"a": "MAI does not work in any folder yet. Once you add a project, it starts there in your next conversation."}
+    },
+    "add.app": {
+      "he": {"a": "סמן את האפליקציה שבה אתה עובד בתיקייה הזו: Claude, Codex או Gemini (Antigravity). אפשר לסמן יותר מאחת."},
+      "en": {"a": "Tick the app you use in this folder: Claude, Codex or Gemini (Antigravity). You can tick more than one."}
+    },
+    "add.button": {
+      "he": {"a": "לחץ **הוספה**. אחר כך פתח שיחה חדשה בדיוק בתיקייה הזו."},
+      "en": {"a": "Press **Add**. Then open a new conversation in exactly this folder."}
+    },
+    "q.which-folder": {
+      "he": {"q": "איזו תיקייה לבחור?", "a": "את התיקייה שבה אתה פותח את השיחות עם העוזר על העבודה הזו. MAI פועל רק בשיחה שנפתחה בדיוק בה, לא בתיקייה שבתוכה."},
+      "en": {"q": "Which folder should I choose?", "a": "The folder where you open your conversations with the assistant about this work. MAI works only in a conversation opened in exactly that folder, not in a folder inside it."}
+    },
+    "q.too-wide": {
+      "he": {"q": "מה זה ״התיקייה רחבה מדי״?", "a": "בחרת תיקייה כמו המסמכים, שולחן העבודה או כונן שלם. בחר את התיקייה של הפרויקט עצמו."},
+      "en": {"q": "What does “too wide” mean?", "a": "You chose a folder such as Documents, the desktop or a whole drive. Choose the folder of the project itself."}
+    },
+    "q.several-apps": {
+      "he": {"q": "אני עובד באותה תיקייה עם כמה אפליקציות", "a": "סמן את כולן. אותם כללים חלים בכל אחת מהן."},
+      "en": {"q": "I use several apps in the same folder", "a": "Tick all of them. The same rules apply in each one."}
+    },
+    "proj.new-conversation": {
+      "he": {"a": "MAI פועל בשיחה חדשה שנפתחת בדיוק בתיקיית הפרויקט. אם האפליקציה שואלת אם אתה סומך על התיקייה, אשר."},
+      "en": {"a": "MAI works in a new conversation opened in exactly the project folder. If the app asks whether you trust the folder, say yes."}
+    },
+    "proj.codex-hooks": {
+      "he": {"a": "ב-Codex: כתוב בשיחה `/hooks` ואשר את ארבע הפעולות של MAI. עד אז MAI לא פועל שם."},
+      "en": {"a": "In Codex: write `/hooks` in the conversation and approve MAI's four hooks. MAI does not work there until you do."}
+    },
+    "proj.gemini": {
+      "he": {"a": "ב-Gemini (Antigravity): העוזר אומר בתשובה הראשונה ש-MAI פעיל. אם הוא לא אומר, MAI לא פועל שם, ו-Antigravity לא מראה על כך הודעה."},
+      "en": {"a": "In Gemini (Antigravity): the assistant says in its first reply that MAI is active. If it does not, MAI is not running there, and Antigravity shows no message about it."}
+    },
+    "proj.unverified": {
+      "he": {"a": "המתודולוגיה המותקנת לא עברה אימות, ולכן MAI לא פעיל. הרץ שוב את `Install-MAI.cmd`."},
+      "en": {"a": "The installed methodology did not pass its check, so MAI is not active. Run `Install-MAI.cmd` again."}
+    },
+    "proj.unreadable": {
+      "he": {"a": "MAI לא מצליח לקרוא את קובץ הכללים של הפרויקט, ולכן הכללים שבו לא פעילים. קרא את ההודעה האדומה: היא אומרת מה לעשות."},
+      "en": {"a": "MAI cannot read the project's rules file, so its rules are not active. Read the red notice: it says what to do."}
+    },
+    "proj.no-rules": {
+      "he": {"a": "עדיין אין לך כללים. לחץ **הוספת כלל** ובחר דוגמה כדי להתחיל."},
+      "en": {"a": "You have no rules yet. Press **Add a rule** and choose an example to start."}
+    },
+    "proj.rules": {
+      "he": {"a": "הכללים שלך מופיעים ברשימה, כל אחד עם מה ש-MAI עושה. **עריכה** משנה כלל, **מחיקה** מוחקת אותו."},
+      "en": {"a": "Your rules are in the list, each with what MAI does. **Edit** changes a rule, **Delete** deletes it."}
+    },
+    "proj.removed": {
+      "he": {"a": "הסרת כללים מובנים מהפרויקט הזה. MAI לא אוכף אותם כאן; **החזרה** מחזירה כלל."},
+      "en": {"a": "You removed built-in rules from this project. MAI does not enforce them here; **Restore** brings one back."}
+    },
+    "q.rule-unknown": {
+      "he": {"q": "למה העוזר לא מכיר כלל חדש?", "a": "**אחרי שינוי בכללים פתח שיחה חדשה.** הבדיקה מתחילה מיד, אבל העוזר קורא את נוסח הכלל רק בשיחה חדשה."},
+      "en": {"q": "Why does the assistant not know a new rule?", "a": "**After changing your rules, open a new conversation.** Checking starts at once, but the assistant reads the rule's text only in a new conversation."}
+    },
+    "q.approve": {
+      "he": {"q": "מה זה `MAI approve …`?", "a": "MAI עצר פעולה שמחכה לאישור שלך, למשל העלאה (push). אם אתה מסכים, כתוב את השורה שהעוזר ביקש, בשורה נפרדת וכפי שהיא, למשל `MAI approve push`. אישור תקף **לפעולה אחת**, בתור שבו כתבת אותו. לפני שאתה מאשר, קרא מה העוזר עומד לעשות."},
+      "en": {"q": "What is `MAI approve …`?", "a": "MAI stopped an action that waits for your approval, for example a push. If you agree, write the line the assistant asked for, on its own line and exactly as it is, for example `MAI approve push`. An approval covers **one action**, in the turn where you wrote it. Before you approve, read what the assistant is about to do."}
+    },
+    "q.line-not-taken": {
+      "he": {"q": "MAI אמר שהשורה שלי לא התקבלה", "a": "שורת אישור צריכה להיות שורה שלמה, בדיוק בצורה שלה, למשל `MAI approve push`. שורה כמו ״MAI approve push? עוד לא״ לא מאשרת כלום. כתוב את השורה שוב, לבד בשורה."},
+      "en": {"q": "MAI said my line was not taken", "a": "An approval line must be a whole line in its exact form, for example `MAI approve push`. A line such as “MAI approve push? not yet” approves nothing. Write the line again, alone on its line."}
+    },
+    "q.no-reaction": {
+      "he": {"q": "MAI לא מגיב בשיחה", "a": "1. האם השיחה נפתחה בדיוק בתיקייה שהוספת? אם פתחת אותה בתיקייה שבתוכה, Claude ו-Antigravity לא מפעילים את MAI.\n2. האם השיחה חדשה, ולא כזו שנפתחה לפני שהוספת את הפרויקט?\n3. האם אישרת שאתה סומך על התיקייה?\n4. ב-Codex: האם אישרת את MAI ב-`/hooks`?\n5. האם האפליקציה הנכונה מסומנת בחלון MAI?"},
+      "en": {"q": "MAI does not react in the conversation", "a": "1. Was the conversation opened in exactly the folder you added? If you opened it in a folder inside, Claude and Antigravity do not run MAI.\n2. Is it a new conversation, not one opened before you added the project?\n3. Did you say that you trust the folder?\n4. In Codex: did you approve MAI in `/hooks`?\n5. Is the right app marked in the MAI window?"}
+    },
+    "q.remove-mai": {
+      "he": {"q": "איך מסירים את MAI מהפרויקט?", "a": "בתחתית מסך הפרויקט: **הסרת MAI מהפרויקט**. הכללים והסיכומים נשמרים, ואפשר להוסיף את הפרויקט שוב."},
+      "en": {"q": "How do I remove MAI from a project?", "a": "At the bottom of the project screen: **Remove MAI from this project**. Your rules and summaries are kept, and you can add the project again."}
+    },
+    "q.rule-works": {
+      "he": {"q": "איך יודעים שכלל עובד?", "a": "בדוק כלל חדש: בקש מהעוזר תשובה שמפרה אותו, וראה שהיא חוזרת לתיקון. תשובה חוזרת לתיקון עד פעמיים. אם זה לא עזר, תקבל הודעה והשיחה ממשיכה."},
+      "en": {"q": "How do I know a rule works?", "a": "Test a new rule: ask the assistant for a reply that breaks it, and see that it goes back to be corrected. A reply goes back up to twice. If that does not help, you are told and the conversation goes on."}
+    },
+    "q.rule-not-working": {
+      "he": {"q": "הכלל לא עובד", "a": "1. האם פתחת שיחה חדשה?\n2. האם המילים בכלל הן אלה שמופיעות בתשובה?\n3. האם בחרת סוג ש-MAI בודק, ולא ״רק להגיד לעוזר״?"},
+      "en": {"q": "The rule does not work", "a": "1. Did you open a new conversation?\n2. Are the words in the rule the ones that appear in the reply?\n3. Did you choose a kind that MAI checks, and not “Only tell the assistant”?"}
+    },
+    "q.not-active": {
+      "he": {"q": "כלל מסומן ״לא פעיל״", "a": "MAI לא הצליח לקרוא אותו. פתח אותו בעריכה בחלון MAI ותקן אותו. אם לא ברור מה לתקן, מחק אותו וצור אותו מחדש."},
+      "en": {"q": "A rule is marked “Not active”", "a": "MAI could not read it. Open it with Edit in the MAI window and correct it. If it is not clear what to correct, delete it and create it again."}
+    },
+    "q.builtin": {
+      "he": {"q": "מה הם הכללים המובנים?", "a": "**הכללים המובנים של MAI** מופיעים מתחת לכללים שלך. **הסרה** מוציאה כלל מהפרויקט הזה; הוא עובר אז ל״כללים מובנים שהסרת מהפרויקט הזה״, עם **החזרה**. את ״הקבצים של MAI אסורים לעוזר״ אי אפשר להסיר."},
+      "en": {"q": "What are the built-in rules?", "a": "**MAI's built-in rules** are listed under your rules. **Remove** takes a rule out of this project; it then moves to “Built-in rules you removed from this project”, with **Restore**. “MAI's files are off-limits to the assistant” cannot be removed."}
+    },
+    "rule.example": {
+      "he": {"a": "הכי קל להתחיל מדוגמה: בחר אחת ברשימה **להתחיל מדוגמה** ושנה אותה."},
+      "en": {"a": "It is easiest to start from an example: pick one in **Start from an example** and change it."}
+    },
+    "rule.title": {
+      "he": {"a": "תן לכלל שם קצר, ומלא **מה העוזר צריך לעשות** במשפט אחד ברור."},
+      "en": {"a": "Give the rule a short name, and fill in **What the assistant must do** in one clear sentence."}
+    },
+    "rule.does": {
+      "he": {"a": "בחר ב**מה MAI עושה** איך הכלל נבדק. המשפט שמתחת לשדות אומר במילים מה יקרה."},
+      "en": {"a": "Choose in **What MAI does** how the rule is checked. The sentence under the fields says in words what will happen."}
+    },
+    "rule.reply": {
+      "he": {"a": "כתוב מילים שמראות שהתשובה מפרה את הכלל, או מילים שמראות שהיא עומדת בו, מופרדות בפסיק. MAI מחפש מילים, לא משמעות; הוסף צורות נוספות: הושלם, הושלמה."},
+      "en": {"a": "Write words that show a reply breaks the rule, or words that show it follows it, separated by commas. MAI looks for words, not meaning; add other forms: result, results."}
+    },
+    "rule.files": {
+      "he": {"a": "בחר פעולות, קבצים או פקודות. הכלל עוצר את כלי הקבצים של העוזר, לא שינוי שהעוזר עושה בפקודה."},
+      "en": {"a": "Choose actions, files or commands. The rule stops the assistant's file tools, not a change the assistant makes with a command."}
+    },
+    "rule.text": {
+      "he": {"a": "הכלל הזה כולל דברים שהטופס לא מציג, ולכן עורכים אותו כטקסט. שנה רק את מה שאתה מבין; MAI בודק את הכלל לפני שהוא נשמר."},
+      "en": {"a": "This rule has parts the form does not show, so it is edited as text. Change only what you understand; MAI checks the rule before it is saved."}
+    },
+    "rule.save": {
+      "he": {"a": "לחץ **שמירה**. MAI שומר רק כלל שהוא יודע לקרוא, ואז פתח שיחה חדשה כדי שהעוזר יכיר אותו."},
+      "en": {"a": "Press **Save**. MAI saves only a rule it can read; then open a new conversation so that the assistant knows it."}
+    },
+    "q.which-kind": {
+      "he": {"q": "איזה סוג לבחור?", "a": "שמשהו יופיע בכל תשובה, או לא יופיע לעולם: להחזיר לתיקון.\nרק לדעת כשזה קורה: להודיע לי.\nשקובץ יישאר מעודכן: לדרוש שקובץ יתעדכן גם הוא.\nשהעוזר ייזכר בכלל כשאתה כותב על נושא: להזכיר לעוזר.\nלאשר לפני שינוי קבצים מסוימים: לעצור עד שאכתוב `MAI approve write`.\nשמשהו לא יקרה: לחסום.\nהנחיה שאי אפשר לבדוק לפי מילים: רק להגיד לעוזר."},
+      "en": {"q": "Which kind should I choose?", "a": "Something in every reply, or never: send back a reply that breaks the rule.\nOnly to know when it happens: tell me.\nA file kept up to date: require a certain file to be updated too.\nThe assistant reminded when you write about a subject: remind the assistant.\nApprove before certain files change: wait until I write `MAI approve write`.\nSomething must not happen: block.\nGuidance that words cannot check: only tell the assistant."}
+    },
+    "q.words-or-pattern": {
+      "he": {"q": "מילים או תבנית?", "a": "מילים, מופרדות בפסיק, מתאימות כמעט תמיד. מילה באנגלית נמצאת רק כמילה שלמה; מילה בעברית נמצאת גם בתוך מילה ארוכה יותר. תבנית (regex) היא למי שמכיר אותה."},
+      "en": {"q": "Words or a pattern?", "a": "Words, separated by commas, almost always do. An English word is found only as a whole word; a Hebrew word is found inside a longer one too. A pattern (regex) is for those who know one."}
+    },
+    "q.word-file": {
+      "he": {"q": "למה קובץ Word לא נעצר?", "a": "כלל על קבצים עוצר את כלי הקבצים של העוזר. הוא **לא** עוצר שינוי שהעוזר עושה בפקודה, וכך משתנים בדרך כלל קובצי Word ו-Excel. שמור עותק של מסמך חשוב."},
+      "en": {"q": "Why is a Word file not stopped?", "a": "A rule about files stops the assistant's file tools. It does **not** stop a change the assistant makes with a command, which is how Word and Excel files are usually changed. Keep a copy of an important document."}
+    },
+    "settings.language": {
+      "he": {"a": "**השפה של MAI**: באיזו שפה MAI כותב לך, כאן ובשיחות. ״לפי השפה שבה אני כותב״ בוחר עברית או אנגלית לפי ההודעה האחרונה."},
+      "en": {"a": "**MAI's language**: the language MAI writes to you in, here and in conversations. “The language I write in” picks Hebrew or English by your latest message."}
+    },
+    "settings.summary": {
+      "he": {"a": "**סיכום בסוף שיחה**: כשאתה כותב ״סיימנו להיום״, העוזר שואל אם לשמור סיכום קצר, שומר תמיד, או לא שומר. השיחה הבאה מתחילה מהסיכום."},
+      "en": {"a": "**Summary at the end of a conversation**: when you write “done for today”, the assistant asks whether to save a short summary, always saves one, or never does. The next conversation starts from it."}
+    },
+    "q.settings": {
+      "he": {"q": "על מה ההגדרות משפיעות?", "a": "ההגדרות חלות על כל הפרויקטים. הן לא משנות אילו כללים נאכפים."},
+      "en": {"q": "What do the settings change?", "a": "The settings apply to all projects. They do not change which rules are enforced."}
+    },
+    "g.what": {
+      "he": {"q": "מה MAI עושה?", "a": "הוא נותן לעוזר שיטת עבודה (PM-001), דורש מהעוזר לרשום איך בדק שינוי, עוצר העלאה ופרסום עד שתאשר, אוכף את הכללים שלך, ושומר את הקבצים של MAI מפני העוזר."},
+      "en": {"q": "What does MAI do?", "a": "It gives the assistant a working method (PM-001), makes the assistant record how it checked a change, holds pushing and publishing until you approve, enforces your own rules, and keeps the assistant away from MAI's files."}
+    },
+    "g.net": {
+      "he": {"q": "מה MAI לא עושה?", "a": "MAI הוא רשת ביטחון, לא מנעול. הוא מזהה פקודות נפוצות ומחפש את המילים שבחרת. הוא לא שופט אם התשובה נכונה, ויש דרכים לעקוף אותו שהוא לא מזהה."},
+      "en": {"q": "What does MAI not do?", "a": "MAI is a safety net, not a lock. It recognizes common commands and looks for the words you chose. It does not judge whether an answer is right, and some ways around it are not caught."}
+    },
+    "g.override": {
+      "he": {"q": "איך מוותרים על כלל פעם אחת?", "a": "כתוב בשורה נפרדת `MAI override MY-001 הסיבה`. לעקיפה חייבים לכתוב סיבה. אפשר לעקוף כלל שחוסם או כלל שמחזיר לתיקון. כלל שמחכה לאישור לא עוקפים, אלא מאשרים."},
+      "en": {"q": "How do I skip a rule once?", "a": "Write on its own line `MAI override MY-001 the reason`. An override needs a reason. You can override a rule that blocks or one that sends a reply back. A rule that waits for approval is not overridden but approved."}
+    },
+    "g.innocent": {
+      "he": {"q": "MAI עצר פקודה תמימה", "a": "זה קורה לפעמים כשפקודה מזכירה push. אם הפקודה בסדר, אשר אותה. פקודה שמזכירה את הקבצים של MAI ועושה יותר מלקרוא אותם נעצרת תמיד; את MAI משנים בחלון MAI. אם זה חוזר הרבה, בקש בשיחת העזרה דוח למפתחים."},
+      "en": {"q": "MAI stopped a harmless command", "a": "This sometimes happens when a command mentions push. If the command is fine, approve it. A command that names MAI's files and does more than read them is always stopped; change MAI in the MAI window. If it happens often, ask the help conversation for a report to the developers."}
+    },
+    "g.more": {
+      "he": {"q": "איפה עוד עזרה?", "a": "בחבילת העזרה `MAI-Help`: המדריך למשתמש (`Guide-HE.html`), ושיחת עזרה עם עוזר שמכיר את MAI (`Open-Help-in-Claude.cmd`)."},
+      "en": {"q": "Where can I get more help?", "a": "In the help kit `MAI-Help`: the user guide (`Guide-EN.html`), and a help conversation with an assistant that knows MAI (`Open-Help-in-Claude.cmd`)."}
+    }
+  },
+  "screens": {
+    "add": {
+      "steps": [
+        {"id": "add.first", "when": "first-run"},
+        {"id": "add.choose", "show": "choose-folder"},
+        {"id": "add.app", "show": "apps"},
+        {"id": "add.button", "show": "add-button"}
+      ],
+      "questions": [{"id": "q.which-folder"}, {"id": "q.too-wide"}, {"id": "q.several-apps"}]
+    },
+    "project": {
+      "steps": [
+        {"id": "proj.unverified", "when": "unverified", "show": "unverified"},
+        {"id": "proj.unreadable", "when": "rules-unreadable", "show": "rules-problem"},
+        {"id": "proj.new-conversation", "show": "works-in"},
+        {"id": "proj.codex-hooks", "when": "codex", "show": "start-codex"},
+        {"id": "proj.gemini", "when": "antigravity", "show": "start-antigravity"},
+        {"id": "proj.no-rules", "when": "no-rules", "show": "add-rule"},
+        {"id": "proj.rules", "when": "has-rules", "show": "rules-list"},
+        {"id": "proj.removed", "when": "removed-rules", "show": "removed-rules"}
+      ],
+      "questions": [
+        {"id": "q.rule-unknown"}, {"id": "q.approve"}, {"id": "q.line-not-taken"}, {"id": "q.no-reaction"},
+        {"id": "q.rule-works"}, {"id": "q.not-active"}, {"id": "q.builtin", "show": "builtin-rules"},
+        {"id": "q.remove-mai", "show": "remove-project"}
+      ]
+    },
+    "rule": {
+      "steps": [
+        {"id": "rule.text", "when": "as-text", "show": "rule-text"},
+        {"id": "rule.example", "when": "new-rule", "unless": "as-text", "show": "example"},
+        {"id": "rule.title", "unless": "as-text", "show": "required"},
+        {"id": "rule.does", "unless": "as-text", "show": "does"},
+        {"id": "rule.reply", "when": "kind-reply", "show": "match"},
+        {"id": "rule.files", "when": "kind-action", "show": "match"},
+        {"id": "rule.save", "show": "save"}
+      ],
+      "questions": [{"id": "q.which-kind", "show": "does"}, {"id": "q.words-or-pattern"}, {"id": "q.word-file"}, {"id": "q.rule-not-working"}]
+    },
+    "settings": {
+      "steps": [
+        {"id": "settings.language", "show": "language"},
+        {"id": "settings.summary", "show": "summary"}
+      ],
+      "questions": [{"id": "q.settings"}]
+    }
+  },
+  "general": [{"id": "g.what"}, {"id": "g.net"}, {"id": "g.override"}, {"id": "g.innocent"}, {"id": "g.more"}]
+}
