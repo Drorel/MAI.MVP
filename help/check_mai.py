@@ -18,12 +18,13 @@ import time
 from pathlib import Path
 
 sys.dont_write_bytecode = True  # the installed files stay as they are
-MADE_FOR = "0.5.0"
-PROGRAM = "2a7f927fee486b8498ba4dd5fb1ad38c4b6eb30087cf92cd97da6b0b9827ca04"  # program_digest() of that version
+MADE_FOR = "0.5.1"
+PROGRAM = "62cf6c41d16097055d5977888914ed4e90d41e2743d5dc7ba1052f803b353dd1"  # program_digest() of that version
 MARKER = "mai_cli.py"
 APPS = {"Claude": (".claude", "settings.local.json"), "Codex": (".codex", "hooks.json"),
         "Gemini (Antigravity)": (".agents", "hooks.json")}
 EVENTS = {"SessionStart", "UserPromptSubmit", "PreToolUse", "Stop"}
+CLAUDE_EVENTS = EVENTS | {"PermissionDenied"}
 ANTIGRAVITY_EVENTS = {"SessionStart", "PreInvocation", "PreToolUse", "Stop"}
 BAD_FILE = (OSError, ValueError, AttributeError, TypeError, KeyError, RecursionError)
 AGAIN = "run Install-MAI.cmd again; if this check still says so, write a report for the developers"
@@ -136,7 +137,7 @@ def check_app(app: str, root: Path) -> bool | None:
     if not ours:
         return False
     print(f"  {app}: MAI is set up")
-    events = ANTIGRAVITY_EVENTS if app.startswith("Gemini") else EVENTS
+    events = ANTIGRAVITY_EVENTS if app.startswith("Gemini") else CLAUDE_EVENTS if app == "Claude" else EVENTS
     if events - set(ours):
         problem(f"part of MAI is missing for {app}: {', '.join(sorted(events - set(ours)))}",
                 "add the project again in the MAI window")

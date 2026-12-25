@@ -935,11 +935,10 @@ class DigestTests(unittest.TestCase):
 
 
 class ProfileIdTests(unittest.TestCase):
-    def test_profile_id_matches_installed_profile(self) -> None:
+    def test_the_binding_names_a_profile_only_when_one_is_installed(self) -> None:
         from mai.installation import METHODOLOGY_ARTIFACTS, PROFILE_ID
-        path = dict(METHODOLOGY_ARTIFACTS)["product-operating-profile"]
-        version = PROFILE_ID.rsplit("-v", 1)[1]
-        self.assertIn(f"_v{version}-Approved.md", path)
+        self.assertEqual(PROFILE_ID, "none")
+        self.assertFalse([path for _, path in METHODOLOGY_ARTIFACTS if "Operating-Profile" in path])
 
 
 class ReviewFindingReadTests(unittest.TestCase):

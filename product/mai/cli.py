@@ -341,6 +341,9 @@ def write_hook_config(platform: str, project: Path, command: str | None) -> Path
     hooks = data.setdefault("hooks", {})
     matchers = {"SessionStart": "startup|resume|clear|compact", "UserPromptSubmit": None,
                 "PreToolUse": "*", "Stop": None}
+    if platform == "claude-code":
+        # Codex has no such event, and a changed file would make its user approve the hooks again.
+        matchers["PermissionDenied"] = "*"
     for event, matcher in matchers.items():
         entries = _strip_mai(hooks.get(event) or [])
         if command is not None:

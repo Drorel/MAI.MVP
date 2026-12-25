@@ -149,6 +149,9 @@ def methodology_context(installation: Installation, project_id: str,
             inline.append(path.read_text(encoding="utf-8"))
         if path.name.startswith("PM-001-"):
             primary = path
+    lines.append("The baseline also names an operating profile and MAI-LOC-001. They describe only MAI's own "
+                 "project, are not installed, and do not apply here. If this project has no profile of its own, "
+                 "continue without one.")
     primary_lines = 0
     if primary is not None:
         primary_lines = len(primary.read_text(encoding="utf-8").splitlines())

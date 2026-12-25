@@ -32,12 +32,12 @@ from .core.canonical import canonical_json, canonical_path, file_digest, sha256_
 
 # Methodology artifacts registered from the active baseline (Methodology/README).
 # role "context" artifacts are delivered inline; the rest are referenced by path.
+# Two files of the baseline are left out (R16, v0.5.1): the operating profile and MAI-LOC-001 describe
+# only the project that develops MAI, and an assistant in another project must not follow them.
 METHODOLOGY_ARTIFACTS: tuple[tuple[str, str], ...] = (
     ("baseline", "MAI-METHODOLOGY-BASELINE_v0.8-Approved.md"),
     ("pm-000", "PM/PM-000/PM-000-Operational-Methodological-Requirement-Standard_v0.1.md"),
     ("pm-001", "PM/PM-001/PM-001-Human-LLM-Project-Development-Methodology_v19-Approved.md"),
-    ("product-operating-profile", "Procedures & Profiles/MAI-Product-Operating-Profile_v0.5-Approved.md"),
-    ("loc-001", "Protocols/MAI-LOC-001-Repository-and-Persistence-Binding_v0.3-Approved.md"),
     ("wd-009", "Protocols/WD-009-Conversation-Transcript-Format_v4.md"),
     ("ex-001", "Protocols/EX-001-Conversation-Assessment-and-Execution-Latency-Protocol_v0.4.md"),
     ("ownership-procedure", "Procedures & Profiles/MAI-Methodology-Ownership-and-Versioning-Procedure_v0.2-Approved.md"),
@@ -45,7 +45,7 @@ METHODOLOGY_ARTIFACTS: tuple[tuple[str, str], ...] = (
     ("type2-template", "Templates/Type-2-Independent-Conversation-Assessment-Template_v0.3.md"),
 )
 BASELINE_ID = "MAI-METHODOLOGY-BL-2026-12-14-R8"
-PROFILE_ID = "MAI-Product-Operating-Profile-v0.5"
+PROFILE_ID = "none"  # MAI installs no operating profile: a user's project has its own, or none
 STORE_RESOLVER = "mai-home-store"
 
 

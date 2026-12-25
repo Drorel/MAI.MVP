@@ -1,4 +1,4 @@
-Describes: MAI v0.5.0
+Describes: MAI v0.5.1
 
 # MAI — Design
 
@@ -11,6 +11,7 @@ This is the one current design document of MAI (Methodology And I). It describes
 | 0.1 | 0.3.3 | 2026-12-23 | First consolidated text, checked against the code, with a traceability table (section 13). |
 | 0.2 | 0.4.1 | 2026-12-23 | Gemini through Antigravity CLI (v0.4.0); the fixes of v0.4.1 (approval line, hook settings and protected files by shell, failure, Stop notices, full rule text, approval digest, damaged save marker); the window in the default browser. |
 | 0.3 | 0.5.0 | 2026-12-24 | The help panel of the MAI window and one help text for the panel and the guides (window help design v0.1, approved). The installed methodology folder has no `&` in its name, so the assistant can read every file in it (section 8). Codex and Antigravity: what was tested live (section 12). |
+| 0.4 | 0.5.1 | 2026-12-25 | An approval comes back when Claude Code reports that it did not run the call (sections 3 and 5). Two methodology files about MAI's own project are not installed (section 4). |
 
 **Consolidates:** General Design v0.1 and v0.3, Claude Platform Amendment v0.2 and Window Amendment v0.1 (all approved), and the working designs of the rule interface, conversation summary, localization, assessments, v0.3.2, v0.3.3 and the Antigravity adapter (v0.4.0). The approved originals are unchanged and are kept in the project's development records. What the product must do: [MAI-Requirements.md](MAI-Requirements.md).
 
@@ -46,7 +47,7 @@ The app adds text for the assistant, refuses an action, or sends the reply back
 | Command line | `mai_cli.py`, `mai/cli.py` | Entry point of the hooks; installs and removes; writes the apps' hook settings; status, settings, Type 2 commands |
 | Adapters | `mai/adapters/` | Read each app's hook input and write its output (`claude_code.py`, `codex.py`, `antigravity.py`); the texts of MAI's notices |
 | Assembly | `mai/assembly.py` | Builds the runtime for one project; writes the text given at session start |
-| Runtime | `mai/core/runtime.py` | Handles the four events and decides |
+| Runtime | `mai/core/runtime.py` | Handles the hook events and decides |
 | Normalizer | `mai/core/normalizer.py` | Turns a tool call or shell command into a neutral kind of action |
 | Rules | `mai/core/rules.py` | Loads the user's rules and matches them |
 | Approvals | `mai/core/authority.py`, `mai/core/external_action.py` | One-use approvals; protected paths |
@@ -70,6 +71,7 @@ The app adds text for the assistant, refuses an action, or sends the reply back
 | The conversation starts, resumes, is cleared or compacted | `SessionStart` | Verifies the methodology, then gives the assistant the session text (section 4) |
 | The user sends a message | `UserPromptSubmit` | Starts a new turn. Reads approval and override lines, a closure signal and an end-of-conversation signal. Adds the user's reminders. Detects the language |
 | The assistant is about to use a tool | `PreToolUse` | Classifies the action and allows or refuses it (below) |
+| Claude Code's auto mode did not run a call that MAI had let through | `PermissionDenied` (Claude Code only) | Gives back the approval that the call used (section 5). Answers nothing: the app's decision stands |
 | The assistant finishes its reply | `Stop` | Checks what is still missing, and lets the turn end or sends the assistant back (below) |
 
 **Antigravity.** It has no hook for the user's message alone: its first `PreInvocation` of a turn (`invocationNum` 0) plays that part. A hook cannot show the user a message there; MAI's notices go to the assistant, which is told to pass them on. Its shell is Windows PowerShell.
@@ -102,6 +104,8 @@ A folder that is not a MAI project gets no output from the hook.
 ## 4. Methodology
 
 `Methodology/` is copied at installation to MAI's folder, with a manifest that holds a SHA-256 for each document. Each project has a `binding.json` that names the installation, the baseline, the profile, the protocols and the manifest. Nothing is copied into the project.
+
+Two files that the baseline names are not installed (v0.5.1): MAI's operating profile and MAI-LOC-001. They describe only the project that develops MAI, and an assistant in another project could take its repository rules for its own. The session text says that they do not apply. The `profile_id` in the binding is therefore `none`.
 
 At session start MAI verifies binding, manifest and every document. If anything does not match, MAI says that it is not active and gives no methodology text. Otherwise the assistant gets (on Antigravity, also the line to tell the user that MAI is active here):
 
@@ -141,6 +145,26 @@ Commands are never executed or expanded in order to classify them. A command tha
 | `MAI approve config` | one change of the apps' hook settings |
 
 An approval is bound to the project, the conversation, the turn and the kind. It works once, ends with the turn, and expires after one hour at the latest. It covers one tool call and is not bound to one command or file: a call that holds several pushes uses one approval.
+
+**When the app does not run the call** (v0.5.1). MAI decides before the tool runs, and the app's own check comes after it. A call that MAI let through may therefore never run. Before v0.5.1 its approval was gone all the same: Claude Code stopped an approved push, asked for the identical call once more, and MAI refused it.
+
+What each app reports:
+
+| App | It did not run the call | It ran the call |
+|---|---|---|
+| Claude Code | `PermissionDenied`, with the `tool_use_id` of the call: only when auto mode stopped it, also when auto mode gave no verdict. Nothing when the user declines, a `deny` rule matches or another hook refuses | `PostToolUse`, or `PostToolUseFailure` when the command ran and failed |
+| Codex | Nothing documented | `PostToolUse`, also for a command that failed |
+| Antigravity | Nothing documented | `PostToolUse`, with the same call ID |
+
+Three ways were compared:
+
+1. **Count the approval when the call ran.** Not chosen. Until the report comes the approval would be open, so two calls sent together could both pass on one approval, and a report that never comes would leave it open.
+2. **Allow an identical repeat in the same turn.** Not chosen. MAI would also allow it after the first call ran, so one approval would cover two pushes.
+3. **Count it when MAI lets the call through, and give it back only when the app reports that it did not run this call.** Chosen. Without a report the approval stays used, so every doubt ends in asking the user again, never in a second action.
+
+How it works: the state keeps which call (`tool_use_id`) used which approvals, with a digest of the call: the tool, its arguments and the folder, without the free-text description of a shell command. A `PermissionDenied` for that call, in the same turn, gives the approvals back for a call with the same digest only. A report counts once. A new message or a new or cleared conversation drops both lists. The approval keeps its one-hour limit and its recovery epoch. MAI does not ask Claude Code to try again; whether a repeat runs is still the app's decision. A command that names MAI's hook program is refused (section 8), so the assistant cannot send such a report by mistake. A script that runs the program without the command naming it is not caught; it could forge a report, as it could already forge a user message. That is the best-effort limit of the shell check (R-10), not a security boundary.
+
+Codex and Antigravity keep the old behaviour, because they report nothing to act on; the hooks file for Codex is unchanged, so its users are not asked to approve the hooks again. The hook needs Claude Code 2.1.89 or later; versions before 2.1.101 ignore a whole settings file with an event name they do not know, so on a version before 2.1.89 MAI would not run at all.
 
 - The approval is the whole line: the words (`MAI approve`, or `MAI אשר` / `MAI מאשר`) and the kind, with only space around them and a final full stop. A line that only starts like one, such as `MAI approve push? no, not yet`, approves nothing, and the user is told the exact form. Windows line ends (CR LF) count like any other.
 - Only a digest of each approval's random value is kept, in the record and in the project's `state.json`.
@@ -294,6 +318,7 @@ MAI is a safety net, not a lock.
 Further limits:
 
 - Codex was tested live on 2026-12-24 with v0.5.0 and the Codex command line 0.177.1, in single-message conversations (`codex exec`), and by the Owner on 2026-12-25 in an interactive conversation. The Codex desktop app was not tested with this version. Codex usually obeys MAI's instructions without trying a forbidden action; the refusal itself was then checked by giving MAI's hook the same events directly (`Development/Tests/CX-AT-04-Hook-Check-v0.5.0.md`). Codex's sandbox may stop the checkpoint command from running Python; Codex then tells the user that the checkpoint failed, although MAI's hook has recorded it.
+- An approval whose command did not run comes back only on Claude Code and only when its auto mode stopped the command (section 5). An override line for a `deny` rule does not come back. Checked live on 2026-12-25 with Claude Code 2.1.341: its auto mode refused an approved push, and MAI let the identical repeat through. The refusal without a verdict, which was the case of the fault, cannot be caused on purpose; the documentation says that the same event is sent then.
 - Antigravity was tested live with version 1.6.2 in headless mode, and by the Owner in interactive mode with v0.4.1 (2026-12-24), with folder trust and the sub-folder notice. Its IDE was not checked.
 - A rule about files covers the assistant's file tools, not a change made by a command. Word and Excel files are usually changed by a command.
 - A file changed by a shell command does not ask for a checkpoint, unless the same command commits.
@@ -328,7 +353,7 @@ Test modules are in `product/tests/`, except `help/tests/test_help.py`. A test n
 | MM-UR-10 | 10 | `cli.py`, `setup/mai_setup.py` | `test_claude_code_e2e`, `test_setup` |
 | MM-UR-11 | 10 | `setup/mai_setup.py` | **Gap** |
 | MM-UR-12 | 4 | `assembly.py`, `core/binding.py` | `test_binding`, `test_rules` |
-| MM-UR-12A | 4 | `installation.py`, `core/binding.py` | `test_binding`, `test_claude_code_e2e` |
+| MM-UR-12A | 4 | `installation.py`, `core/binding.py` | `test_binding`, `test_claude_code_e2e`, `test_v051` |
 | MM-UR-13 | 5 | `core/authority.py`, `core/runtime.py` | `test_runtime`, `test_authority_external` |
 | MM-UR-14 | 5 | `core/runtime.py`, `adapters/base.py` | `test_runtime` (external actions only) |
 | MM-UR-15 | — | — (`Methodology/`) | **Gap** (a written process) |
@@ -368,7 +393,7 @@ Test modules are in `product/tests/`, except `help/tests/test_help.py`. A test n
 | MEM-UR-17 | 11 | `core/runtime.py` | **Gap** |
 | MEM-UR-18 | 11 | `core/state.py` | **Gap** |
 | MEM-UR-19 | 12 | — | **Gap** (shown by live tests, which are not part of the unit suite) |
-| MEM-UR-20 | 5 | `core/authority.py`, `core/runtime.py` | `test_runtime`, `test_review_fixes`, `test_authority_external`, `test_v041` |
+| MEM-UR-20 | 5 | `core/authority.py`, `core/runtime.py` | `test_runtime`, `test_review_fixes`, `test_authority_external`, `test_v041`, `test_v051` |
 | MEM-UR-21 | 5 | `core/runtime.py`, `core/normalizer.py` | `test_runtime`, `test_authority_external`, `test_v041` |
 | MEM-UR-22 | 8 | `core/normalizer.py`, `core/runtime.py` | `test_v032`, `test_v022_fixes` |
 | MEM-UR-23 | 8 | `assembly.py`, `core/runtime.py`, `core/normalizer.py` | `test_v032`, `test_review_fixes`, `test_v041` |

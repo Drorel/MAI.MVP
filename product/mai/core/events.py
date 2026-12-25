@@ -11,7 +11,7 @@ from typing import Any, Literal
 
 from .contracts import Decision
 
-EventKind = Literal["session_start", "prompt_submit", "pre_tool", "stop"]
+EventKind = Literal["session_start", "prompt_submit", "pre_tool", "tool_denied", "stop"]
 NativeAction = Literal["allow", "deny", "block", "none"]
 
 
@@ -39,6 +39,9 @@ class CoreEvent:
     prompt: str | None = None
     tools: tuple[NativeToolEvent, ...] = ()
     tool_use_id: str | None = None
+    # pre_tool only: a digest of the native call as it was given (tool, arguments, folder). Two calls
+    # with the same digest are the same action (R17, v0.5.1).
+    action_digest: str | None = None
     stop_hook_active: bool = False
     transcript_path: str | None = None
     # Stop only: the assistant's final reply of the turn (conversation rules, D-OWN-08).

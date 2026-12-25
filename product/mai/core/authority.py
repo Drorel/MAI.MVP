@@ -124,6 +124,18 @@ class AuthorityService:
         except CorruptState:
             return Decision(Outcome.BLOCK, Reason.CORRUPT_STATE, decision_id)
 
+    def give_back(self, nonce_digest: str) -> bool:
+        """Reopen an authority whose action did not run (R17). Nothing else about it changes: it keeps its
+        scope and its expiry, and one that expired or belongs to an earlier recovery epoch stays closed."""
+        with self.store.transaction() as state:
+            record = state["authorities"].get(nonce_digest)
+            if (record is None or not record["consumed"] or record["expires_at"] < self.clock()
+                    or record["scope"]["recovery_epoch"] != state["recovery_epoch"]):
+                return False
+            record["consumed"] = False
+            self.store.commit(state, {"event": "authority_given_back", "nonce_digest": nonce_digest})
+            return True
+
     def recover(self, *, reason: str) -> int:
         with self.store.transaction() as state:
             state["recovery_epoch"] += 1

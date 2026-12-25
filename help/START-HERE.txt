@@ -1,4 +1,4 @@
-MAI 0.5.0 - עזרה והדרכה / Help and training
+MAI 0.5.1 - עזרה והדרכה / Help and training
 ===========================================
 (English below)
 
@@ -13,7 +13,7 @@ MAI 0.5.0 - עזרה והדרכה / Help and training
 המשך רק אם קיבלת אותו ממקור שאתה סומך עליו: More info ואז Run anyway.
 
 העזרה לא מתקינה כלום ולא משנה את MAI. את MAI עצמו מתקינים מחבילת
-ההתקנה MAI-Setup-v0.5.0.zip.
+ההתקנה MAI-Setup-v0.5.1.zip.
 MAI עובד עם Claude, Codex ו-Gemini (Antigravity). שיחת העזרה היא ב-Claude או ב-Codex.
 
 
@@ -29,6 +29,6 @@ Windows may warn about an unknown file, because it is not digitally signed.
 Continue only if you trust where you got it: More info, then Run anyway.
 
 This help installs nothing and does not change MAI. MAI itself is installed
-from the package MAI-Setup-v0.5.0.zip.
+from the package MAI-Setup-v0.5.1.zip.
 MAI works with Claude, Codex and Gemini (Antigravity). The help conversation
 itself is in Claude or Codex.

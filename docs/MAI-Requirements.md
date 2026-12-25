@@ -1,4 +1,4 @@
-Describes: MAI v0.5.0
+Describes: MAI v0.5.1
 
 # MAI — Requirements
 
@@ -12,6 +12,7 @@ This is the one current requirements document of MAI (Methodology And I). It is 
 | 0.2 | 0.4.1 | 2026-12-23 | Gemini through Antigravity CLI (v0.4.0); the faults fixed in v0.4.1 removed from section 7; the window opens in the default browser. New requirements MM-UR-32 and MM-UR-33. |
 | 0.3 | 0.4.1 | 2026-12-24 | Approved by the Owner, with the IDs and wording of section 6 and the differences of section 8. No requirement changed. |
 | 0.4 | 0.5.0 | 2026-12-24 | The help panel of the MAI window, with one help text for the panel and the guides. New requirement MM-UR-34, approved on 2026-12-25 (D-OWN-75). Section 7: live tests of Codex and Antigravity. |
+| 0.5 | 0.5.1 | 2026-12-25 | No requirement changed. Section 7: an approval whose command Claude Code did not run stays valid for the identical command (MEM-UR-20); the Claude Code version that MAI needs (MM-UR-05); which methodology files a project gets (MM-UR-12A). |
 
 **Consolidates:** User Requirements v0.1 and v0.3, Claude Platform Amendment v0.2 and Window Amendment v0.1 (all approved), the working designs of v0.3.2 and v0.3.3, and the Antigravity adapter design of v0.4.0. The approved originals are unchanged and are kept in the project's development records. How the product meets these requirements: [MAI-Design.md](MAI-Design.md).
 
@@ -31,7 +32,7 @@ MAI is not a model, a chat or an agent. Guarding the assistant's actions, such a
 
 - `MM-UR` are product requirements. `MEM-UR` are requirements of the enforcement part, called MEM (Methodology Enforcement Module).
 - The IDs are those of the approved documents. The wording is the current one after the amendments. The former stage name "MAI MONTH" is written "MAI".
-- **State** says how v0.5.0 stands:
+- **State** says how v0.5.1 stands:
   - **Met**: the product does this.
   - **Partly**, or an exception: section 7 says what is missing.
   - **Process**: people follow it; the software does not enforce it.
@@ -117,7 +118,7 @@ MAI is not a model, a chat or an agent. Guarding the assistant's actions, such a
 
 ## 6. Requirements that had no ID
 
-These requirements ask for nothing new: v0.5.0 already works this way, except where the state is Partly. They came from approved amendments or from versions v0.2 to v0.5.0 without an ID of their own. The Owner approved the IDs and the wording on 2026-12-24, up to MM-UR-33, and MM-UR-34 (v0.5.0) on 2026-12-25 (D-OWN-75).
+These requirements ask for nothing new: v0.5.1 already works this way, except where the state is Partly. They came from approved amendments or from versions v0.2 to v0.5.0 without an ID of their own. The Owner approved the IDs and the wording on 2026-12-24, up to MM-UR-33, and MM-UR-34 (v0.5.0) on 2026-12-25 (D-OWN-75).
 
 | ID | Requirement | Came in with | State |
 |---|---|---|---|
@@ -141,11 +142,12 @@ These requirements ask for nothing new: v0.5.0 already works this way, except wh
 | MM-UR-33 | The MAI window shall open in the user's default browser: in a window of its own when that browser supports it, otherwise in a tab. It shall start only the existing program that Windows names as the default browser, and never the rest of the command line registered for it. | v0.4.1 | Met |
 | MM-UR-34 | The MAI window shall offer help on request: for each screen, steps that fit what is on it and short questions with answers, and "show me", which points at the control a step names. The help shall only explain: it changes nothing and sends nothing. The panel and the user guides shall take their shared answers from one text, in Hebrew and English. | v0.5.0 | Met |
 
-## 7. Where v0.5.0 does not fully meet a requirement
+## 7. Where v0.5.1 does not fully meet a requirement
 
 | ID | What is missing |
 |---|---|
 | MM-UR-01 | An outcome. No measurement exists that shows how much the user's work improves. |
+| MM-UR-05 (Claude Code) | Needs Claude Code 2.1.89 or later. An older version may ignore the whole settings file that holds MAI's hooks, and then MAI does not run there. |
 | MM-UR-05 (Codex) | Tested live with the Codex command line on 2026-12-24 and by the Owner on 2026-12-25 (v0.5.0). The Codex desktop app was not tested with any release; only the first feasibility run (2026-08-11) used it. |
 | MM-UR-32 | Tested live with Antigravity CLI: headless, and in interactive mode by the Owner (v0.4.1, 2026-12-24). A hook cannot show the user a message: MAI's notices go to the assistant, which is told to pass them on. If MAI's hook cannot run at all, Antigravity goes on without MAI and shows nothing; only the assistant's line "MAI is active" at the start of a conversation is missing. Antigravity's IDE was not checked. |
 | MM-UR-05C | The assistant is sent back a limited number of times, and then the work goes on and the user is told. MAI cannot force the assistant to read PM-001. For (f), see MM-UR-20. |
@@ -162,12 +164,14 @@ These requirements ask for nothing new: v0.5.0 already works this way, except wh
 | MEM-UR-09 | The report on a reply that still breaks a rule recommends no action. |
 | MEM-UR-10 | An override works for the completion checkpoint and for user rules that block an action or send a reply back. It does not open an approval rule, the reading of PM-001 or the Type 1 step. |
 | MEM-UR-16 | MAI does not show the log, but it is an ordinary text file in the user's own profile. The help check lists the kinds of the latest stops. |
-| MEM-UR-20 | An approval is bound to the project, conversation, turn, kind and recovery epoch, works once and expires. It is not bound to one command, file or remote: the next tool call that needs that kind uses it, also when that call holds several pushes. The project's state file keeps only a digest of its value. |
+| MEM-UR-20 | An approval is bound to the project, conversation, turn, kind and recovery epoch, works once and expires. It is not bound to one command, file or remote: the next tool call that needs that kind uses it, also when that call holds several pushes. The project's state file keeps only a digest of its value. It counts when MAI lets the call through. Only Claude Code's auto mode reports that it then did not run the call; the approval comes back for the identical call in the same turn. When the user declines the call in the app, when another hook stops it, and on Codex and Antigravity, there is no such report, and the approval stays used although nothing ran. |
 | MEM-UR-21 | Only the user's own message is read, and the approval must be the whole line (only space around it and a final full stop); a line that only starts like one approves nothing, and the user is told the exact form. Windows line ends count. An approval line inside text that the user pastes counts as the user's. |
 | MEM-UR-22 | Exact for the file tools. For shell commands it is best effort: a program that changes the files without naming them in the command is not caught. |
 | MEM-UR-23, MEM-UR-26 | Exact for the file tools. For shell commands it is best effort, as for MAI's own files: a command that names the hook settings, the folders that hold them, or a protected file and does more than read waits for the approval; a program that changes them without naming them in the command, or a copy into the settings folder as a whole, is not caught; a read chained with another command, or through another program (for example `python -c` or an editor), waits too. A protected folder covers every file in it for the file tools; the shell check covers protected files only. |
 
 MEM-UR-11 is met in this sense: there is no switch that turns all of MEM off. The user can remove four built-in rules one by one (MM-UR-24), and can openly remove MAI from a project.
+
+MM-UR-12A is met, but not with every file that the baseline names: since v0.5.1 the operating profile and MAI-LOC-001 are not installed, because they describe only the project that develops MAI.
 
 ## 8. Changes from the approved originals
 

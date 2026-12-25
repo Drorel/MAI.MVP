@@ -7,6 +7,7 @@ so rendering lives here and subclasses only map the input payload.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from typing import Any
@@ -17,6 +18,7 @@ EVENT_KINDS = {
     "SessionStart": "session_start",
     "UserPromptSubmit": "prompt_submit",
     "PreToolUse": "pre_tool",
+    "PermissionDenied": "tool_denied",  # Claude Code only: it did not run a call that MAI had allowed
     "Stop": "stop",
 }
 
@@ -41,6 +43,15 @@ def absolute(path: Any, cwd: str) -> Any:
         return path
     path = os.path.expanduser(path) if path.startswith("~") else path  # ~ is the user's folder, not cwd/~
     return path if os.path.isabs(path) else os.path.join(cwd, path)
+
+
+def action_digest(tool_name: str, tool_input: dict[str, Any], cwd: str) -> str:
+    """What makes two calls the same action: the tool, its arguments and the folder. The description of a
+    shell command is left out: it is the assistant's own words about the command, and does nothing.
+    Any other tool's description is content, so it counts."""
+    shell = tool_name in ("Bash", "PowerShell")
+    given = {k: v for k, v in tool_input.items() if not (shell and k == "description")}
+    return hashlib.sha256(json.dumps([tool_name, given, cwd], sort_keys=True).encode("utf-8")).hexdigest()
 
 
 def last_assistant_text(path: str, tail_bytes: int = 2_000_000) -> str | None:
@@ -127,11 +138,13 @@ class HookAdapter:
         if not (isinstance(session_id, str) and session_id and isinstance(cwd, str) and cwd):
             raise HookContractError("session_id and cwd are required")
         tools: tuple[NativeToolEvent, ...] = ()
+        digest = None
         if kind == "pre_tool":
             tool_name, tool_input = payload.get("tool_name"), payload.get("tool_input")
             if not (isinstance(tool_name, str) and tool_name and isinstance(tool_input, dict)):
                 raise HookContractError("PreToolUse requires tool_name and object tool_input")
             tools = self.tools(tool_name, tool_input, cwd)
+            digest = action_digest(tool_name, tool_input, cwd)
         return CoreEvent(
             kind=kind, platform=self.platform_id, session_id=session_id, cwd=cwd,
             turn_id=self.turn_id(payload),
@@ -140,6 +153,7 @@ class HookAdapter:
             transcript_path=payload.get("transcript_path") if isinstance(payload.get("transcript_path"), str) else None,
             tools=tools,
             tool_use_id=payload.get("tool_use_id") if isinstance(payload.get("tool_use_id"), str) else None,
+            action_digest=digest,
             stop_hook_active=bool(payload.get("stop_hook_active", False)),
             reply=self.reply(payload) if kind == "stop" else None,
         )
@@ -291,6 +305,8 @@ class HookAdapter:
                     "MAI: not sure whether this command publishes or deploys outside this computer; "
                     "it was not blocked. Recorded for methodology review.")}
             return {}
+        if kind == "tool_denied":
+            return {}  # MAI only takes note; the app's own decision stands
         if kind == "stop":
             answer = self._render_stop(response)
             for item in response.detail.get("also") or []:  # more notices of the same Stop (v0.4.1)

@@ -72,8 +72,9 @@ class ClaudeCodeEndToEndTests(unittest.TestCase):
     def denied(output: dict) -> bool:
         return output.get("hookSpecificOutput", {}).get("permissionDecision") == "deny"
 
-    def test_01_installer_writes_all_four_hooks_and_explains_itself(self) -> None:
-        self.assertEqual(set(self.settings["hooks"]), {"SessionStart", "UserPromptSubmit", "PreToolUse", "Stop"})
+    def test_01_installer_writes_all_hooks_and_explains_itself(self) -> None:
+        self.assertEqual(set(self.settings["hooks"]), {"SessionStart", "UserPromptSubmit", "PreToolUse",
+                                                       "PermissionDenied", "Stop"})
         self.assertIn("MAI approve push", self.install_output)
         self.assertTrue((self.home / "app" / "mai_cli.py").exists())
 

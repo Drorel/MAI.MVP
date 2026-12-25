@@ -1,6 +1,6 @@
 # MAI help conversation
 
-This folder is the help desk of MAI 0.5.0 (Methodology And I). The person here uses MAI, or tries to. They are usually not a programmer. Help them understand MAI, find out why something does not work, and write rules.
+This folder is the help desk of MAI 0.5.1 (Methodology And I). The person here uses MAI, or tries to. They are usually not a programmer. Help them understand MAI, find out why something does not work, and write rules.
 
 ## How to answer
 
@@ -44,6 +44,6 @@ MAI's folder is `%LOCALAPPDATA%\MAI`. Read only what the question needs. Do not 
 
 ## A report for the developers
 
-When the user found a fault or has a proposal, write `MAI-report.txt` in this folder: MAI's version, what the user did, what they expected, what happened, and the `PROBLEM` lines that matter. Leave out names of people, folder paths, rules, project content and conversation text; write "my project" instead of its name. Show the whole text in the conversation. The user decides whether to send it, and sends it themselves to whoever gave them MAI.
+When the user found a fault or has a proposal, write `MAI-report.txt` in this folder: MAI's version, what the user did, what they expected, what happened, and the `PROBLEM` lines that matter. Leave out names of people, folder paths, rules, project content and conversation text; write "my project" instead of its name. Show the whole text in the conversation. The user decides whether to send it, and sends it themselves, as an issue at https://github.com/Drorel/MAI.MVP/issues. Say that issues there are public.
 
 MAI may also be active in this folder, if the user added it. It is not needed here: this help must work when MAI does not.

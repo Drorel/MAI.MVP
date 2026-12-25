@@ -10,7 +10,15 @@ MAI מלווה את השיחות שלך עם Claude, Codex או Gemini (Antigrav
 - Windows 10 או 11, בגרסת 64 ביט.
 - אפליקציית Claude (לשונית Code), Codex או Antigravity CLI של Gemini (agy),
   מותקנת ומחוברת לחשבון שלך.
-לא צריך להתקין Python: MAI מביא איתו את Python משלו, ולא משנה שום דבר אחר במחשב.
+- ל-Claude: Claude Code בגרסה 2.1.89 ומעלה.
+לא צריך להתקין Python: MAI מביא איתו את Python משלו, ולא נוגע ב-Python אחר במחשב.
+
+מה MAI מוסיף למחשב
+- תיקייה משלו, ואייקון בשולחן העבודה ובתפריט התחל.
+- בכל פרויקט שתבחר: הגדרות שמפעילות את MAI, וקובץ כללים אם תוסיף כללים.
+- ל-Claude ול-Gemini (Antigravity): רישום אחד בהגדרות המשתמש שלך. הוא רק מודיע
+  כששיחה נפתחת בתיקייה שבתוך פרויקט, ששם MAI לא פועל. הוא מוסר עם הפרויקט
+  האחרון.
 
 התקנה
 1. לחיצה ימנית על קובץ ה-zip, ואז Extract All (חלץ הכול).
@@ -60,8 +68,17 @@ What you need
 - Windows 10 or 11, 64-bit.
 - The Claude app (Code tab), Codex, or Gemini's Antigravity CLI (agy),
   installed and signed in.
-You do not need to install Python: MAI brings its own Python and changes
-nothing else on the computer.
+- For Claude: Claude Code 2.1.89 or later.
+You do not need to install Python: MAI brings its own Python and does not
+touch any other Python on the computer.
+
+What MAI adds to the computer
+- A folder of its own, and an icon on the desktop and in the Start menu.
+- In each project you choose: the settings that run MAI, and a file of rules
+  if you add rules.
+- For Claude and Gemini (Antigravity): one entry in your own user settings.
+  It only tells you when a conversation is opened in a folder inside a
+  project, where MAI does not run. It is removed with the last such project.
 
 Install
 1. Right-click the zip file and choose Extract All.

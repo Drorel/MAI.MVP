@@ -6,7 +6,8 @@ project tree. The runtime implements the three enforcement strategies:
 
 * methodology context at session start (CTX);
 * protected external actions need an explicit, one-use, turn-scoped user
-  approval given in the user's own prompt (EXT / FLOW);
+  approval given in the user's own prompt (EXT / FLOW); an approval whose
+  command the app itself did not run comes back for the identical command;
 * a turn that changed project state must record a completion checkpoint
   before it finishes, with a bounded number of corrections (CONV / C1).
 """
@@ -457,6 +458,7 @@ class MemRuntime:
             "session_start": self._session_start,
             "prompt_submit": self._prompt_submit,
             "pre_tool": self._pre_tool,
+            "tool_denied": self._tool_denied,
             "stop": self._stop,
         }[event.kind]
         response = handler(event)
@@ -477,7 +479,7 @@ class MemRuntime:
                 # resume/compact (auto-compaction can happen mid-turn) keep
                 # the current turn, its changes and the user's approvals.
                 session.update({"turn_id": None, "changed": False, "checkpoint": False,
-                                "correction_count": 0, "approvals": {}})
+                                "correction_count": 0, "approvals": {}, "claimed": {}, "returned": {}})
             self.store.commit(state, {"event": "session_started",
                                       "session_id": event.session_id,
                                       "source": event.source})
@@ -545,7 +547,8 @@ class MemRuntime:
             if detected:
                 session["language"] = detected
             session.update({"reply_corrections": 0, "turn_id": turn_id, "changed": False, "checkpoint": False,
-                            "correction_count": 0, "approvals": {}, "overrides": {},
+                            "correction_count": 0, "approvals": {}, "claimed": {}, "returned": {},
+                            "overrides": {},
                             # Closure is per turn: a new prompt starts outside it.
                             "closure": False, "type1": False, "closure_corrections": 0,
                             "methodology_denials": 0, "methodology_corrections": 0})
@@ -749,19 +752,58 @@ class MemRuntime:
         with self.store.transaction() as state:
             session = self._session(state, event.session_id)
             turn_id = session.get("turn_id")
-            digest = session["approvals"].get(approval)
+            back = self._returned(session, event).get(approval)
+            digest = back or session["approvals"].get(approval)
             if digest is None or not turn_id:
                 return self._decision(Outcome.BLOCK, Reason.PROTECTED_ACTION)
             if event.turn_id and event.turn_id != turn_id:
                 # Checked before claiming, so a mismatch does not burn it.
                 return self._decision(Outcome.BLOCK, Reason.AUTHORITY_SCOPE_MISMATCH)
-            del session["approvals"][approval]
+            if back:
+                del session["returned"][approval]
+            else:
+                del session["approvals"][approval]
+            if event.tool_use_id and event.action_digest:
+                # Which call used it, in case the app reports that it did not run this call.
+                claim = session.setdefault("claimed", {}).setdefault(
+                    event.tool_use_id, {"action": event.action_digest, "turn": turn_id, "approvals": {}})
+                claim["approvals"][approval] = digest
             self.store.commit(state, {"event": "approval_claimed",
                                       "session_id": event.session_id,
                                       "approval": approval})
         return self.authority.consume_digest(
             digest, self._approval_scope(event.session_id, turn_id, approval)
         )
+
+    @staticmethod
+    def _returned(session: dict, event: CoreEvent) -> dict[str, str]:
+        """Approvals that came back and fit this call: only the identical action (R17)."""
+        return {approval: item["digest"] for approval, item in (session.get("returned") or {}).items()
+                if event.action_digest and item["action"] == event.action_digest}
+
+    def _tool_denied(self, event: CoreEvent) -> CoreResponse:
+        """The app did not run a call that MAI had allowed: what the call claimed comes back, in this turn
+        and for the identical action only. Without such a report an approval stays used."""
+        with self.store.transaction() as state:
+            session = self._session(state, event.session_id)
+            claim = None
+            if event.tool_use_id and (not event.turn_id or event.turn_id == session.get("turn_id")):
+                claim = (session.get("claimed") or {}).pop(event.tool_use_id, None)
+            if claim is not None:
+                self.store.commit(state, {"event": "claimed_call_not_run", "session_id": event.session_id,
+                                          "tool_use_id": event.tool_use_id})
+        # The authority has its own transaction. After a stop in between nothing refers to the approval,
+        # so no call can use it.
+        back = {a: d for a, d in (claim or {"approvals": {}})["approvals"].items() if self.authority.give_back(d)}
+        if back:
+            with self.store.transaction() as state:
+                session = self._session(state, event.session_id)
+                if session.get("turn_id") == claim["turn"]:  # a new message may have come in between
+                    session.setdefault("returned", {}).update(
+                        {a: {"digest": d, "action": claim["action"]} for a, d in back.items()})
+                    self.store.commit(state, {"event": "approval_returned", "session_id": event.session_id,
+                                              "tool_use_id": event.tool_use_id, "approvals": sorted(back)})
+        return self._record(event, CoreResponse(self._decision(Outcome.ALLOW, Reason.ALLOWED), "none"))
 
     def _pre_tool(self, event: CoreEvent) -> CoreResponse:
         intents = [self.normalizer.normalize(tool) for tool in event.tools]
@@ -875,7 +917,7 @@ class MemRuntime:
         if needed:
             with self.store.transaction() as state:
                 session = self._session(state, event.session_id)
-                available = set(session["approvals"])
+                available = set(session["approvals"]) | set(self._returned(session, event))
             missing = [a for a in needed if a not in available]
             if missing:
                 approval = missing[0]

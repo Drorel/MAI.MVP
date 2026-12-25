@@ -14,6 +14,8 @@ on the machine.
 1. Install MAI as usual for one project. Then copy the hook command MAI wrote: it's the
    `command` value in that project's `.claude/settings.local.json`. It has this form:
    `<python> -I <MAI home>\app\mai_cli.py hook claude-code`.
+   Use the same `<python>` and `<MAI home>`, both full paths, in the commands below: MAI brings its own
+   Python, and the computer may have no other.
 2. Create or edit `C:\Program Files\ClaudeCode\managed-settings.json`. Claude Code no longer reads
    the old `C:\ProgramData\ClaudeCode\` path.
 3. Put in it (replace `<COMMAND>` with the command from step 1, with JSON escaping):
@@ -28,15 +30,18 @@ on the machine.
     "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "<COMMAND>", "timeout": 30 }] }],
     "PreToolUse":       [{ "matcher": "*",
                            "hooks": [{ "type": "command", "command": "<COMMAND>", "timeout": 30 }] }],
+    "PermissionDenied": [{ "matcher": "*",
+                           "hooks": [{ "type": "command", "command": "<COMMAND>", "timeout": 30 }] }],
     "Stop":             [{ "hooks": [{ "type": "command", "command": "<COMMAND>", "timeout": 30 }] }]
   }
 }
 ```
 
 4. Remove MAI's project-level hooks so they don't run twice:
-   `python mai_cli.py uninstall --platform claude-code --project <project>`. The project stays
+   `<python> -I <MAI home>\app\mai_cli.py uninstall --platform claude-code --project <project>`. The project stays
    registered with MAI, and its rules and evidence stay.
-5. Check: start Claude Code in the project and run `python mai_cli.py status`. A new "Last hook"
+5. Check: start Claude Code in the project, and in a terminal of your own run
+   `<python> -I <MAI home>\app\mai_cli.py status --project <project>`. A new "Last hook"
    line shows the managed hooks are running.
 
 ## What each setting does
@@ -61,7 +66,7 @@ On Windows it is `%ProgramData%\OpenAI\Codex\requirements.toml`; on Linux and ma
 
 1. Install MAI as usual for one project with `--platform codex`. Copy the hook command MAI wrote:
    it's the `command` value in that project's `.codex/hooks.json`. It has the form
-   `<python> -I <MAI home>\app\mai_cli.py hook codex`.
+   `<python> -I <MAI home>\app\mai_cli.py hook codex`. Use the same `<python>` and `<MAI home>` below.
 2. Create or edit `%ProgramData%\OpenAI\Codex\requirements.toml` and put in it (replace `<COMMAND>`;
    TOML single quotes keep Windows backslashes as they are):
 
@@ -105,8 +110,9 @@ timeout = 30
 ```
 
 3. Remove MAI's project-level Codex hooks so they don't run twice:
-   `python mai_cli.py uninstall --platform codex --project <project>`.
-4. Check: start Codex in the project and run `python mai_cli.py status`. A new "Last hook" line
+   `<python> -I <MAI home>\app\mai_cli.py uninstall --platform codex --project <project>`.
+4. Check: start Codex in the project, and in a terminal of your own run
+   `<python> -I <MAI home>\app\mai_cli.py status --project <project>`. A new "Last hook" line
    from codex shows the managed hooks are running. Also try `codex --ask-for-approval never`:
    Codex should refuse it.
 
@@ -128,5 +134,5 @@ blocks the tool. MAI's own hook fails closed for protected actions; a hook that 
 ## Limits
 
 - Local state is tamper-evident (hash chain), not tamper-proof against an administrator.
-- To undo: remove the three entries from `managed-settings.json` and run
-  `mai_cli.py install` for the project again.
+- To undo: remove MAI's entries from `managed-settings.json` and run
+  `<python> -I <MAI home>\app\mai_cli.py install --platform claude-code --project <project>` again.
