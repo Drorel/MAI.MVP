@@ -19,7 +19,7 @@ import subprocess
 import re
 import time
 import uuid
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Callable
 
@@ -48,6 +48,12 @@ APPROVAL_RE = re.compile(
 MAI_COMMAND_LINE_RE = re.compile(r"(?im)^[ \t]*MAI[ \t]+(?:approve|אשר|מאשר|override|עקיפה|עקוף)(?![\w-]).*$")
 # Intents that change project state and therefore require a completion
 # checkpoint before the turn may finish.
+def _nothing_claimed() -> dict:
+    """What a turn keeps about calls that MAI let through, in case the app reports that one did not run
+    (R17, R18): what each call used, what came back, and the changes since the last checkpoint."""
+    return {"claimed": {}, "returned": {}, "returned_overrides": {}, "unchecked": [], "before_change": None}
+
+
 # Emergency override (MEM-UR-10): explicit, this turn only, with a reason,
 # recorded; it waives one rule for this case and never changes the protocol.
 CLOSURE_RE = re.compile(r"(?im)^[ \t]*(?:close chat|close session|final closure|סגור שיחה|סגירה סופית)[ \t.!]*$")
@@ -287,6 +293,16 @@ def covered(ranges: list[list[int]], lines: int) -> bool:
     return reached >= lines
 
 
+@dataclass(frozen=True)
+class Claim:
+    """What a call took: its turn and the approvals' digests, or the one thing that kept it from taking any."""
+    turn_id: str = ""
+    digests: dict[str, str] = field(default_factory=dict)
+    rule: Rule | None = None  # its override is missing
+    reason: Reason | None = None  # why this approval cannot be used
+    approval: str = ""
+
+
 class MemRuntime:
     def __init__(
         self,
@@ -479,7 +495,7 @@ class MemRuntime:
                 # resume/compact (auto-compaction can happen mid-turn) keep
                 # the current turn, its changes and the user's approvals.
                 session.update({"turn_id": None, "changed": False, "checkpoint": False,
-                                "correction_count": 0, "approvals": {}, "claimed": {}, "returned": {}})
+                                "correction_count": 0, "approvals": {}, **_nothing_claimed()})
             self.store.commit(state, {"event": "session_started",
                                       "session_id": event.session_id,
                                       "source": event.source})
@@ -547,7 +563,7 @@ class MemRuntime:
             if detected:
                 session["language"] = detected
             session.update({"reply_corrections": 0, "turn_id": turn_id, "changed": False, "checkpoint": False,
-                            "correction_count": 0, "approvals": {}, "claimed": {}, "returned": {},
+                            "correction_count": 0, "approvals": {}, **_nothing_claimed(),
                             "overrides": {},
                             # Closure is per turn: a new prompt starts outside it.
                             "closure": False, "type1": False, "closure_corrections": 0,
@@ -748,32 +764,54 @@ class MemRuntime:
                 return "config"
         return APPROVAL_CLASS.get(intent.action_class, "write")
 
-    def _consume_approval(self, event: CoreEvent, approval: str) -> Decision:
+    def _claim(self, event: CoreEvent, rules: list[Rule], approvals: list[str]) -> Claim:
+        """Take everything this call needs, the overrides of these rules and these approvals, all or nothing
+        and in one transaction: two calls sent together cannot share one, and a call that lacks something
+        uses up nothing."""
         with self.store.transaction() as state:
             session = self._session(state, event.session_id)
             turn_id = session.get("turn_id")
-            back = self._returned(session, event).get(approval)
-            digest = back or session["approvals"].get(approval)
-            if digest is None or not turn_id:
-                return self._decision(Outcome.BLOCK, Reason.PROTECTED_ACTION)
-            if event.turn_id and event.turn_id != turn_id:
-                # Checked before claiming, so a mismatch does not burn it.
-                return self._decision(Outcome.BLOCK, Reason.AUTHORITY_SCOPE_MISMATCH)
-            if back:
-                del session["returned"][approval]
-            else:
-                del session["approvals"][approval]
+            reasons = {rule.id.lower(): self._override(session, event, rule.id.lower()) for rule in rules}
+            for rule in rules:
+                if not reasons[rule.id.lower()]:
+                    return Claim(rule=rule)
+            back = self._returned(session, event)
+            digests = {a: back.get(a) or session["approvals"].get(a) for a in approvals}
+            for approval in approvals:
+                reason = (Reason.PROTECTED_ACTION if not turn_id or not digests[approval]
+                          else Reason.AUTHORITY_SCOPE_MISMATCH if event.turn_id and event.turn_id != turn_id
+                          else self.authority.refusal(state, digests[approval]))
+                if reason:
+                    return Claim(reason=reason, approval=approval)
+            for approval in approvals:
+                del session["returned" if approval in back else "approvals"][approval]
+            for rule_id in reasons:
+                returned = (session.get("returned_overrides") or {}).get(rule_id)
+                if returned and returned["action"] == event.action_digest:
+                    del session["returned_overrides"][rule_id]
+                else:
+                    del session["overrides"][rule_id]
             if event.tool_use_id and event.action_digest:
-                # Which call used it, in case the app reports that it did not run this call.
-                claim = session.setdefault("claimed", {}).setdefault(
-                    event.tool_use_id, {"action": event.action_digest, "turn": turn_id, "approvals": {}})
-                claim["approvals"][approval] = digest
-            self.store.commit(state, {"event": "approval_claimed",
-                                      "session_id": event.session_id,
-                                      "approval": approval})
-        return self.authority.consume_digest(
-            digest, self._approval_scope(event.session_id, turn_id, approval)
-        )
+                # What the call used, in case the app reports that it did not run this call.
+                session.setdefault("claimed", {})[event.tool_use_id] = {
+                    "action": event.action_digest, "turn": turn_id, "approvals": digests, "overrides": reasons}
+            for rule in rules:
+                self.store.commit(state, {"event": "override_applied", "rule": rule.id,
+                                          "session_id": event.session_id, "reason": reasons[rule.id.lower()]})
+            for approval in approvals:
+                self.store.commit(state, {"event": "approval_claimed", "session_id": event.session_id,
+                                          "approval": approval})
+            return Claim(turn_id=turn_id, digests=digests)
+
+    @staticmethod
+    def _override(session: dict, event: CoreEvent, rule_id: str) -> str | None:
+        """The reason of the user's override of this rule that this call may use, or None."""
+        if event.turn_id and event.turn_id != session.get("turn_id"):
+            return None  # a call of an older turn
+        back = (session.get("returned_overrides") or {}).get(rule_id)
+        if back and event.action_digest and back["action"] == event.action_digest:
+            return back["reason"]
+        return (session.get("overrides") or {}).get(rule_id)
 
     @staticmethod
     def _returned(session: dict, event: CoreEvent) -> dict[str, str]:
@@ -783,15 +821,26 @@ class MemRuntime:
 
     def _tool_denied(self, event: CoreEvent) -> CoreResponse:
         """The app did not run a call that MAI had allowed: what the call claimed comes back, in this turn
-        and for the identical action only. Without such a report an approval stays used."""
+        and for the identical action only. Without such a report an approval or override stays used. A change
+        that did not run needs no checkpoint."""
         with self.store.transaction() as state:
             session = self._session(state, event.session_id)
             claim = None
             if event.tool_use_id and (not event.turn_id or event.turn_id == session.get("turn_id")):
                 claim = (session.get("claimed") or {}).pop(event.tool_use_id, None)
+                if event.tool_use_id in (session.get("unchecked") or []):
+                    session["unchecked"].remove(event.tool_use_id)
+                    if not session["unchecked"]:  # no other change since: as it was before this one
+                        session.update(session["before_change"])
+                    self.store.commit(state, {"event": "change_not_run", "session_id": event.session_id,
+                                              "tool_use_id": event.tool_use_id})
             if claim is not None:
+                for rule_id, reason in (claim.get("overrides") or {}).items():
+                    session.setdefault("returned_overrides", {})[rule_id] = {
+                        "reason": reason, "action": claim["action"]}
                 self.store.commit(state, {"event": "claimed_call_not_run", "session_id": event.session_id,
-                                          "tool_use_id": event.tool_use_id})
+                                          "tool_use_id": event.tool_use_id,
+                                          "overrides": sorted(claim.get("overrides") or {})})
         # The authority has its own transaction. After a stop in between nothing refers to the approval,
         # so no call can use it.
         back = {a: d for a, d in (claim or {"approvals": {}})["approvals"].items() if self.authority.give_back(d)}
@@ -804,6 +853,11 @@ class MemRuntime:
                     self.store.commit(state, {"event": "approval_returned", "session_id": event.session_id,
                                               "tool_use_id": event.tool_use_id, "approvals": sorted(back)})
         return self._record(event, CoreResponse(self._decision(Outcome.ALLOW, Reason.ALLOWED), "none"))
+
+    def _rule_denied(self, event: CoreEvent, rule: Rule, classes: list[str]) -> CoreResponse:
+        return self._record(event, CoreResponse(
+            self._decision(Outcome.BLOCK, Reason.PROTECTED_ACTION), "deny", "rule-denied",
+            detail={"rule": rule.id, "message": rule.message}), intents=classes)
 
     def _pre_tool(self, event: CoreEvent) -> CoreResponse:
         intents = [self.normalizer.normalize(tool) for tool in event.tools]
@@ -858,6 +912,7 @@ class MemRuntime:
                     history["unverified"] = None
                 session = self._session(state, event.session_id)
                 session["checkpoint"] = True
+                session["unchecked"] = []
                 self.store.commit(state, {"event": "completion_checkpoint",
                                           "session_id": event.session_id,
                                           "turn_id": session.get("turn_id"),
@@ -896,20 +951,15 @@ class MemRuntime:
                                           "session_id": event.session_id,
                                           "rules": sorted(set(waived))})
         warnings: list[Rule] = []
+        overridden: list[Rule] = []
         for rule in ruleset.matching(zip(intents, commands), self.project_root):
             if rule.action == "deny":
                 with self.store.transaction() as state:
-                    overrides = dict(self._session(state, event.session_id).get("overrides") or {})
-                reason = overrides.get(rule.id.lower())
+                    reason = self._override(self._session(state, event.session_id), event, rule.id.lower())
                 if reason:
-                    with self.store.transaction() as state:
-                        self._session(state, event.session_id)["overrides"].pop(rule.id.lower(), None)
-                        self.store.commit(state, {"event": "override_applied", "rule": rule.id,
-                                                  "session_id": event.session_id, "reason": reason})
+                    overridden.append(rule)  # used below, once nothing else refuses the call
                     continue
-                return self._record(event, CoreResponse(
-                    self._decision(Outcome.BLOCK, Reason.PROTECTED_ACTION), "deny", "rule-denied",
-                    detail={"rule": rule.id, "message": rule.message}), intents=classes)
+                return self._rule_denied(event, rule, classes)
             if rule.action.startswith("approve:"):
                 needed.setdefault(rule.action.split(":", 1)[1], f"rule:{rule.id}")
             elif rule.action == "warn":
@@ -926,8 +976,18 @@ class MemRuntime:
                     "protected-action-denied",
                     detail={"approval": approval, "action_class": needed[approval]},
                 ), intents=classes)
+        if needed or overridden:
+            claim = self._claim(event, overridden, list(needed))
+            if claim.rule:  # another call was first
+                return self._rule_denied(event, claim.rule, classes)
             for approval, action_class in needed.items():
-                decision = self._consume_approval(event, approval)
+                if claim.reason:
+                    if approval != claim.approval:
+                        continue  # the refusal names the approval that is missing
+                    decision = self._decision(Outcome.BLOCK, claim.reason)
+                else:
+                    decision = self.authority.consume_digest(
+                        claim.digests[approval], self._approval_scope(event.session_id, claim.turn_id, approval))
                 if decision.outcome != Outcome.ALLOW:
                     return self._record(event, CoreResponse(
                         decision, "deny", "protected-action-denied",
@@ -944,6 +1004,10 @@ class MemRuntime:
             # whole, counts as a change; so does an uncertain command that also commits (v0.4.1).
             with self.store.transaction() as state:
                 session = self._session(state, event.session_id)
+                if not session.get("unchecked"):
+                    session["before_change"] = {k: bool(session.get(k)) for k in ("changed", "checkpoint")}
+                # A call without an id cannot be reported, so its change always counts.
+                session.setdefault("unchecked", []).append(event.tool_use_id or "")
                 session["changed"] = True
                 session["checkpoint"] = False
                 self.store.commit(state, {"event": "turn_changed_state",

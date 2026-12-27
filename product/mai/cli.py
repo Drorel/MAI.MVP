@@ -300,13 +300,10 @@ def _write_antigravity(path: Path, command: str | None, *, user_level: bool = Fa
             "PreToolUse": [{"matcher": "*", "hooks": [hook]}], "Stop": [hook]}
     if data == before:
         return path  # an update must not touch a file that is already right
-    if not data:
+    if not data and not path.is_symlink():
         path.unlink(missing_ok=True)
         return path
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(path.name + ".mai-new")
-    temporary.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    replace_atomic(temporary, path)
+    _write_whole(path, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
     return path
 
 
@@ -362,9 +359,21 @@ def write_hook_config(platform: str, project: Path, command: str | None) -> Path
         data.pop("hooks", None)
     if data == before:
         return path  # an update must not touch a file that is already right
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    _write_whole(path, json.dumps(data, indent=2) + "\n")
     return path
+
+
+def _write_whole(path: Path, text: str) -> None:
+    """Write beside the file and then replace it, so a failed write leaves the user's file as it was."""
+    path = path.resolve()  # a file that is a link stays one
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + ".mai-new")
+    try:
+        temporary.write_text(text, encoding="utf-8")
+        replace_atomic(temporary, path)
+    except OSError:
+        temporary.unlink(missing_ok=True)
+        raise
 
 
 # ------------------------------------------------ sub-folder notice (R3)
@@ -382,22 +391,30 @@ def antigravity_user_hooks() -> Path:
     return (Path(base) if base else Path.home() / ".gemini") / "config" / "hooks.json"
 
 
-def _sync_antigravity_user_hook(installation: Installation) -> None:
+def _sync_antigravity_user_hook(installation: Installation | None) -> None:
     """The same for Antigravity (Q-030): MAI's one entry while any project has MAI's Antigravity hooks."""
-    path = antigravity_user_hooks()
+    path, home = antigravity_user_hooks(), installation.home if installation else mai_home()
     try:
-        wanted = any("antigravity" in platforms for _, platforms in configured_projects(installation.home))
-        if not wanted and not path.exists():
-            return
-        command = f"{_no_spaces(_python())} -I {_no_spaces(installation.entry)} outside antigravity"
-        _write_antigravity(path, command if wanted else None, user_level=True)
+        wanted = any("antigravity" in platforms for _, platforms in configured_projects(home))
+        if (wanted and installation is None) or (not wanted and (not path.exists() or unknown_projects(home))):
+            return  # a project whose record is damaged may still need the entry
+        command = f"{_no_spaces(_python())} -I {_no_spaces(installation.entry)} outside antigravity" if wanted else None
+        _write_antigravity(path, command, user_level=True)
     except (InstallationError, OSError) as exc:
         print(f"MAI could not update {path}, so an Antigravity conversation opened inside a project folder "
               f"is not told that MAI is not active there: {exc}", file=sys.stderr)
 
 
-def sync_user_hook(installation: Installation) -> None:
-    """Each app's user-level notice entry; a fault in one never stops the other or the caller."""
+def sync_user_hook(installation: Installation | None = None) -> None:
+    """Each app's user-level notice entry; a fault in one never stops the other or the caller.
+
+    Without a readable installation an entry that no project needs is still removed; no other is written.
+    """
+    if installation is None:
+        try:
+            installation = Installation.load()
+        except InstallationError:
+            pass
     for sync in (_sync_antigravity_user_hook, _sync_claude_user_hook):
         try:
             sync(installation)
@@ -405,18 +422,18 @@ def sync_user_hook(installation: Installation) -> None:
             print(f"MAI could not update the user-level notice ({sync.__name__}): {exc!r}", file=sys.stderr)
 
 
-def _sync_claude_user_hook(installation: Installation) -> None:
+def _sync_claude_user_hook(installation: Installation | None) -> None:
     """Keep MAI's one user-level hook while any project has MAI's Claude hooks, and only then.
 
     Claude does not load a project's hooks in a conversation opened in a folder inside it, but it
     runs the user's own hooks everywhere (checked 2026-12-22). Only MAI's own entry is changed; a
     damaged file is left alone, and then only the notice is missing.
     """
-    path = claude_user_settings()
+    path, home = claude_user_settings(), installation.home if installation else mai_home()
     try:
-        wanted = any("claude-code" in platforms for _, platforms in configured_projects(installation.home))
-        if not wanted and not path.exists():
-            return
+        wanted = any("claude-code" in platforms for _, platforms in configured_projects(home))
+        if (wanted and installation is None) or (not wanted and (not path.exists() or unknown_projects(home))):
+            return  # a project whose record is damaged may still need the entry
         data = _read_config(path)
         hooks = data.get("hooks") or {}
         current = hooks.get("SessionStart") or []
@@ -437,10 +454,7 @@ def _sync_claude_user_hook(installation: Installation) -> None:
             hooks.pop("SessionStart", None)
             if not hooks:
                 data.pop("hooks", None)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        temporary = path.with_name(path.name + ".mai-new")
-        temporary.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        replace_atomic(temporary, path)
+        _write_whole(path, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
     except (InstallationError, OSError) as exc:
         print(f"MAI could not update {path}, so a conversation opened inside a project folder is not "
               f"told that MAI is not active there: {exc}", file=sys.stderr)
@@ -509,16 +523,43 @@ def _containing_project(installation: Installation, cwd: str) -> Path | None:
     return Path(best).resolve() if best else None
 
 
+def hook_state(path: Path, *, antigravity: bool = False) -> str:
+    """Whether an app's settings file runs MAI: "on", "off" or "unreadable".
+
+    Only the hooks count: the name of MAI's program elsewhere, such as in a permission, does not run it.
+    A file that is not valid JSON but names the program counts as "on", because nobody can tell.
+    """
+    try:
+        # Without the zero bytes, the name is also found in a UTF-16 file.
+        text = path.read_bytes().replace(b"\0", b"").decode("utf-8-sig", "replace")
+    except (FileNotFoundError, NotADirectoryError):
+        return "off"
+    except OSError:
+        return "unreadable"
+    try:
+        data = json.loads(text)
+        if isinstance(data, dict):
+            text = json.dumps(data if antigravity else data.get("hooks"), ensure_ascii=False)
+    except (ValueError, RecursionError):
+        pass
+    return "on" if HOOK_MARKER in text else "off"
+
+
+def project_platforms(project: Path, state: str) -> list[str]:
+    """The apps whose settings file in this project is in this state (see hook_state)."""
+    return [name for name in ADAPTERS
+            if hook_state(_config_path(name, project), antigravity=name == "antigravity") == state]
+
+
 def hooked_platforms(project: Path) -> list[str]:
     """The apps in which MAI is active for this project."""
-    platforms = []
-    for platform in ADAPTERS:
-        try:
-            if HOOK_MARKER in _config_path(platform, project).read_text(encoding="utf-8"):
-                platforms.append(platform)
-        except (OSError, ValueError):
-            continue
-    return platforms
+    return project_platforms(project, "on")
+
+
+def user_hooks_left() -> list[Path]:
+    """The apps' user-level settings files that still run MAI, or cannot be read."""
+    return [path for path, antigravity in ((claude_user_settings(), False), (antigravity_user_hooks(), True))
+            if hook_state(path, antigravity=antigravity) != "off"]
 
 
 def configured_projects(home: Path) -> list[tuple[Path, list[str]]]:
@@ -537,15 +578,41 @@ def configured_projects(home: Path) -> list[tuple[Path, list[str]]]:
     return found
 
 
+def unreadable_projects(home: Path) -> list[tuple[Path, list[str]]]:
+    """Registered projects with an app's settings file that cannot be read now, with those apps."""
+    found = []
+    for entry in sorted((home / "projects").glob("*/project.json")):
+        try:
+            root = project_root_of(entry.parent)
+        except OSError:
+            continue
+        if root is not None and (platforms := project_platforms(root, "unreadable")):
+            found.append((root, platforms))
+    return found
+
+
+def disconnected_projects(home: Path) -> list[Path]:
+    """Registered projects on a drive that is not connected now: MAI may still be active there."""
+    found = []
+    for entry in sorted((home / "projects").glob("*/project.json")):
+        try:
+            root = project_root_of(entry.parent)
+            if root is not None and root.anchor and not Path(root.anchor).exists():
+                found.append(root)
+        except OSError:
+            continue
+    return found
+
+
 def unknown_projects(home: Path) -> list[Path]:
     """Records that do not say which project they belong to, so MAI may still be active there."""
     found = []
-    for entry in sorted((home / "projects").glob("*/binding.json")):
+    for folder in sorted((home / "projects").glob("*/")):
         try:
-            if project_root_of(entry.parent) is None:
-                found.append(entry.parent)
+            if any(folder.iterdir()) and project_root_of(folder) is None:
+                found.append(folder)
         except OSError:
-            found.append(entry.parent)
+            found.append(folder)
     return found
 
 
@@ -629,10 +696,7 @@ def cmd_uninstall(args: argparse.Namespace) -> int:
     except InstallationError as exc:
         print(f"MAI uninstall failed: {exc}", file=sys.stderr)
         return 2
-    try:
-        sync_user_hook(Installation.load())
-    except InstallationError:
-        pass  # MAI itself is not installed: nothing of it is in the user's settings to keep in step
+    sync_user_hook()
     print(f"MAI hooks removed from {path}. Installed files remain in {mai_home()}.")
     return 0
 

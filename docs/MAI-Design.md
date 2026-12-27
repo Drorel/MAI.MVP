@@ -1,4 +1,4 @@
-Describes: MAI v0.5.1
+Describes: MAI v0.5.2
 
 # MAI — Design
 
@@ -12,6 +12,7 @@ This is the one current design document of MAI (Methodology And I). It describes
 | 0.2 | 0.4.1 | 2026-12-23 | Gemini through Antigravity CLI (v0.4.0); the fixes of v0.4.1 (approval line, hook settings and protected files by shell, failure, Stop notices, full rule text, approval digest, damaged save marker); the window in the default browser. |
 | 0.3 | 0.5.0 | 2026-12-24 | The help panel of the MAI window and one help text for the panel and the guides (window help design v0.1, approved). The installed methodology folder has no `&` in its name, so the assistant can read every file in it (section 8). Codex and Antigravity: what was tested live (section 12). |
 | 0.4 | 0.5.1 | 2026-12-25 | An approval comes back when Claude Code reports that it did not run the call (sections 3 and 5). Two methodology files about MAI's own project are not installed (section 4). |
+| 0.5 | 0.5.2 | 2026-12-25 | Removal from one, several or all projects in one run (section 10). An override of a `deny` rule comes back, and a change needs no checkpoint, when Claude Code reports that it did not run the call (sections 3 and 5). |
 
 **Consolidates:** General Design v0.1 and v0.3, Claude Platform Amendment v0.2 and Window Amendment v0.1 (all approved), and the working designs of the rule interface, conversation summary, localization, assessments, v0.3.2, v0.3.3 and the Antigravity adapter (v0.4.0). The approved originals are unchanged and are kept in the project's development records. What the product must do: [MAI-Requirements.md](MAI-Requirements.md).
 
@@ -71,7 +72,7 @@ The app adds text for the assistant, refuses an action, or sends the reply back
 | The conversation starts, resumes, is cleared or compacted | `SessionStart` | Verifies the methodology, then gives the assistant the session text (section 4) |
 | The user sends a message | `UserPromptSubmit` | Starts a new turn. Reads approval and override lines, a closure signal and an end-of-conversation signal. Adds the user's reminders. Detects the language |
 | The assistant is about to use a tool | `PreToolUse` | Classifies the action and allows or refuses it (below) |
-| Claude Code's auto mode did not run a call that MAI had let through | `PermissionDenied` (Claude Code only) | Gives back the approval that the call used (section 5). Answers nothing: the app's decision stands |
+| Claude Code's auto mode did not run a call that MAI had let through | `PermissionDenied` (Claude Code only) | Gives back the approval or override that the call used, and drops the change that the call was counted as (section 5). Answers nothing: the app's decision stands |
 | The assistant finishes its reply | `Stop` | Checks what is still missing, and lets the turn end or sends the assistant back (below) |
 
 **Antigravity.** It has no hook for the user's message alone: its first `PreInvocation` of a turn (`invocationNum` 0) plays that part. A hook cannot show the user a message there; MAI's notices go to the assistant, which is told to pass them on. Its shell is Windows PowerShell.
@@ -170,6 +171,10 @@ Codex and Antigravity keep the old behaviour, because they report nothing to act
 - Only a digest of each approval's random value is kept, in the record and in the project's `state.json`.
 
 **Override.** `MAI override <rule ID> <reason>`, also a whole line whose rule ID ends at a space, skips one rule in this turn: a `deny` rule for one action, a `correct` rule or `checkpoint` for the rest of the turn. The reason is required and recorded.
+
+All the overrides and approvals that a call needs are taken together, in one transaction (v0.5.2). When one is missing nothing is taken, so a call that MAI refuses for want of something else does not use up an override, and two calls sent together cannot share one. An override counts only for calls of its own turn. When Claude Code reports that it did not run the call, the override comes back in the same way as an approval: once, in the same turn, for the identical call only (v0.5.2).
+
+**A change that did not run** (v0.5.2). MAI counts a write or commit as a change when it lets the call through, and then asks for a checkpoint. The state keeps the IDs of the calls counted since the last checkpoint. When Claude Code reports that one did not run, its ID is dropped; when none is left, the turn stands as it did before them. A call without an ID, or without such a report, always counts. A checkpoint command counts when it reaches MAI, also when the app then does not run it: MAI records its text before the command would run.
 
 **Protected files.** `install --protect <path>` on the command line names project files that wait for `MAI approve write`. The window shows them but does not set them. The check is exact for the app's file tools. A shell command that names such a file and does more than read waits for the approval too, best effort as in section 8.
 
@@ -289,7 +294,7 @@ The browser is the one the user chose in Windows for web addresses. MAI takes on
 - **Only explains.** The panel's code calls no address and changes no form or setting; the help text is shown as text, never as HTML. A test checks both, and that every control and mark the help names exists in the page and every answer has both languages.
 - The panel has no button that opens the help conversation; it says where the help kit is. Its voice is the masculine singular of the rest of MAI.
 
-**Removal.** `Uninstall-MAI.cmd`, or the window, removes MAI's hooks from a project. When no project uses MAI, the setup removes the icons and names the folder that the user can delete.
+**Removal.** `Uninstall-MAI.cmd` lists the projects where MAI is active. The user names one, several (`1,3` or `2-4`) or `all`, sees the chosen list, and writes `yes`; any other answer removes nothing. MAI then removes its hooks project by project. A settings file is written beside the old one and then takes its place, so a failed write leaves it as it was. The result is read back from the settings files: a project counts as removed only when the write gave no error and the hooks in the file, read again, no longer name MAI. A project that fails, for any reason, is reported and the next one goes on. The run ends with the projects where MAI is still active, those whose settings cannot be read, damaged records, and projects on a drive that is not connected now. The exit code is 2 when a project failed, when the answer was not clear, when the folder given does not exist, and when MAI's entry in the user's own settings could not be removed after the last project. `--project <folder>` removes one project without questions. When no project uses MAI, the setup removes the icons and names the folder that the user can delete; it never deletes that folder, because it holds the conversation summaries. The window removes MAI from the project it shows, with a confirmation. It stays open, so the user can go on to the next project; it has no choice of several.
 
 ## 11. State, evidence and failure
 
@@ -318,7 +323,7 @@ MAI is a safety net, not a lock.
 Further limits:
 
 - Codex was tested live on 2026-12-24 with v0.5.0 and the Codex command line 0.177.1, in single-message conversations (`codex exec`), and by the Owner on 2026-12-25 in an interactive conversation. The Codex desktop app was not tested with this version. Codex usually obeys MAI's instructions without trying a forbidden action; the refusal itself was then checked by giving MAI's hook the same events directly (`Development/Tests/CX-AT-04-Hook-Check-v0.5.0.md`). Codex's sandbox may stop the checkpoint command from running Python; Codex then tells the user that the checkpoint failed, although MAI's hook has recorded it.
-- An approval whose command did not run comes back only on Claude Code and only when its auto mode stopped the command (section 5). An override line for a `deny` rule does not come back. Checked live on 2026-12-25 with Claude Code 2.1.341: its auto mode refused an approved push, and MAI let the identical repeat through. The refusal without a verdict, which was the case of the fault, cannot be caused on purpose; the documentation says that the same event is sent then.
+- An approval whose command did not run comes back only on Claude Code and only when its auto mode stopped the command (section 5). The same holds for an override of a `deny` rule and for a change that needs no checkpoint. Checked live on 2026-12-25 with Claude Code 2.1.341: its auto mode refused an approved push, and MAI let the identical repeat through. The refusal without a verdict, which was the case of the fault, cannot be caused on purpose; the documentation says that the same event is sent then.
 - Antigravity was tested live with version 1.6.2 in headless mode, and by the Owner in interactive mode with v0.4.1 (2026-12-24), with folder trust and the sub-folder notice. Its IDE was not checked.
 - A rule about files covers the assistant's file tools, not a change made by a command. Word and Excel files are usually changed by a command.
 - A file changed by a shell command does not ask for a checkpoint, unless the same command commits.
@@ -369,6 +374,7 @@ Test modules are in `product/tests/`, except `help/tests/test_help.py`. A test n
 | MM-UR-24 | 6 | `settings.py`, `assembly.py`, `core/runtime.py` | `test_v032`, `test_removed_rules` |
 | MM-UR-25 | 10 | `cli.py` | `test_v032`, `test_antigravity` |
 | MM-UR-26 | 10 | `installation.py`, `setup/mai_setup.py`, `window/desktop.py` | `test_v033` |
+| MM-UR-35 | 10 | `setup/mai_setup.py`, `cli.py` | `test_v052`, `test_setup` |
 | MM-UR-27 | 10 | `setup/`, `tools/build_setup.py` | `test_setup`; **Gap** for the two `.cmd` files and the build |
 | MM-UR-28 | 9 | `settings.py`, `core/runtime.py` | `test_rules`, `test_window` |
 | MM-UR-29 | 6 | `rules_page.py` | `test_rules_page`, `test_setup` |
@@ -383,7 +389,7 @@ Test modules are in `product/tests/`, except `help/tests/test_help.py`. A test n
 | MEM-UR-07 | 3 | `core/runtime.py`, `core/strategies.py` | `test_runtime`, `test_rules` |
 | MEM-UR-08 | 3, 5 | `core/normalizer.py`, `core/runtime.py` | `test_review_fixes` |
 | MEM-UR-09 | 3 | `core/runtime.py`, `adapters/base.py` | `test_runtime`, `test_rules`, `test_v041` |
-| MEM-UR-10 | 5 | `core/runtime.py` | `test_review_fixes`, `test_rules` |
+| MEM-UR-10 | 5 | `core/runtime.py` | `test_review_fixes`, `test_rules`, `test_v052` |
 | MEM-UR-11 | 6 | `settings.py`, `window/server.py` | `test_v032` (the fixed rule) |
 | MEM-UR-12 | 11 | `cli.py`, `adapters/base.py`, `core/state.py` | `test_claude_code_e2e`, `test_review_fixes`, `test_v041` |
 | MEM-UR-13 | 4 | `core/binding.py` | `test_binding` |
@@ -393,7 +399,7 @@ Test modules are in `product/tests/`, except `help/tests/test_help.py`. A test n
 | MEM-UR-17 | 11 | `core/runtime.py` | **Gap** |
 | MEM-UR-18 | 11 | `core/state.py` | **Gap** |
 | MEM-UR-19 | 12 | — | **Gap** (shown by live tests, which are not part of the unit suite) |
-| MEM-UR-20 | 5 | `core/authority.py`, `core/runtime.py` | `test_runtime`, `test_review_fixes`, `test_authority_external`, `test_v041`, `test_v051` |
+| MEM-UR-20 | 5 | `core/authority.py`, `core/runtime.py` | `test_runtime`, `test_review_fixes`, `test_authority_external`, `test_v041`, `test_v051`, `test_v052` |
 | MEM-UR-21 | 5 | `core/runtime.py`, `core/normalizer.py` | `test_runtime`, `test_authority_external`, `test_v041` |
 | MEM-UR-22 | 8 | `core/normalizer.py`, `core/runtime.py` | `test_v032`, `test_v022_fixes` |
 | MEM-UR-23 | 8 | `assembly.py`, `core/runtime.py`, `core/normalizer.py` | `test_v032`, `test_review_fixes`, `test_v041` |

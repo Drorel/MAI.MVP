@@ -8,8 +8,8 @@ MAI מלווה את השיחות שלך עם Claude, Codex או Gemini (Antigrav
 
 מה צריך
 - Windows 10 או 11, בגרסת 64 ביט.
-- אפליקציית Claude (לשונית Code), Codex או Antigravity CLI של Gemini (agy),
-  מותקנת ומחוברת לחשבון שלך.
+- אפליקציית Claude (לשונית Code), Codex או Antigravity CLI של Gemini
+  (agy), מותקנת ומחוברת לחשבון שלך.
 - ל-Claude: Claude Code בגרסה 2.1.89 ומעלה.
 לא צריך להתקין Python: MAI מביא איתו את Python משלו, ולא נוגע ב-Python אחר במחשב.
 
@@ -22,9 +22,10 @@ MAI מלווה את השיחות שלך עם Claude, Codex או Gemini (Antigrav
 
 התקנה
 1. לחיצה ימנית על קובץ ה-zip, ואז Extract All (חלץ הכול).
-2. בתיקייה שחולצה, לחיצה כפולה על Install-MAI.cmd.
+2. לחיצה כפולה על הקובץ Install-MAI.cmd שבתיקייה שחולצה.
    אם Windows מציג אזהרה על קובץ לא מוכר, זה מפני שהקובץ אינו חתום דיגיטלית.
-   המשך רק אם קיבלת אותו ממקור שאתה סומך עליו: More info ואז Run anyway.
+   רק אם קיבלת אותו ממקור שאתה סומך עליו,
+   לחץ More info ואז Run anyway כדי להמשיך.
 3. חלון MAI נפתח. בחר בו את תיקיית הפרויקט שלך ואת האפליקציה שבה אתה עובד.
    החלון מציג בקיצור מה MAI אוכף בפרויקט. כדאי לקרוא.
 4. פתח שיחה חדשה בדיוק בתיקייה הזו, ולא בתיקייה שבתוכה: שם Claude לא מפעיל
@@ -44,7 +45,7 @@ MAI מלווה את השיחות שלך עם Claude, Codex או Gemini (Antigrav
   בוחרים אם MAI בודק אותו בשיחות, או רק מוסר אותו לעוזר. אפשר להתחיל מדוגמה.
 - הכללים המובנים של MAI: להסיר כלל מפרויקט, או להחזיר אותו. את הכלל ששומר
   על הקבצים של MAI מפני העוזר אי אפשר להסיר.
-- פרויקטים: להוסיף פרויקט, או להסיר ממנו את MAI.
+- פרויקטים: להוסיף פרויקט, או להסיר את MAI מפרויקט.
 - הגדרות: השפה, וסיכום בסוף שיחה.
 אחרי שינוי בכללים פתח שיחה חדשה, כדי שהעוזר יקרא אותם.
 כלל שבודק תשובות מחזיר לעוזר תשובה שמפרה אותו, עד פעמיים. הבדיקה מחפשת
@@ -55,7 +56,9 @@ MAI מלווה את השיחות שלך עם Claude, Codex או Gemini (Antigrav
 האישור תקף לפעולה אחת.
 
 עדכון: מריצים את Install-MAI.cmd של הגרסה החדשה, ואז פותחים שיחה חדשה.
-הסרה: מריצים את Uninstall-MAI.cmd ובוחרים את הפרויקט.
+הסרה: מריצים את Uninstall-MAI.cmd ובוחרים פרויקט אחד, כמה פרויקטים
+(1,3 או 2-4) או את כולם (all). MAI מראה את הרשימה, ומסיר רק אחרי שכותבים yes לאישור.
+הקבצים, הכללים והסיכומים שלך נשארים.
 
 
 What it is
@@ -121,4 +124,6 @@ When the assistant asks, write on its own line: MAI approve push (or the
 wording it shows). Each approval covers one action.
 
 Update: run Install-MAI.cmd of the new version, then open a new conversation.
-Remove: run Uninstall-MAI.cmd and choose the project.
+Remove: run Uninstall-MAI.cmd and choose one project, several (1,3 or 2-4)
+or all. MAI shows the list, and removes after you write yes. Your files,
+rules and summaries stay.

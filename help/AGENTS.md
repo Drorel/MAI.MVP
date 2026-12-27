@@ -1,6 +1,6 @@
 # MAI help conversation
 
-This folder is the help desk of MAI 0.5.1 (Methodology And I). The person here uses MAI, or tries to. They are usually not a programmer. Help them understand MAI, find out why something does not work, and write rules.
+This folder is the help desk of MAI 0.5.2 (Methodology And I). The person here uses MAI, or tries to. They are usually not a programmer. Help them understand MAI, find out why something does not work, and write rules.
 
 ## How to answer
 

@@ -85,6 +85,19 @@ class AuthorityService:
         """What a caller may keep instead of the nonce itself."""
         return self._digest_nonce(nonce)
 
+    def refusal(self, state: dict, nonce_digest: str | None) -> Reason | None:
+        """Why this authority cannot be used now, whatever it is for, or None."""
+        record = state["authorities"].get(nonce_digest)
+        if record is None:
+            return Reason.AUTHORITY_MISSING
+        if record["consumed"]:
+            return Reason.AUTHORITY_REPLAY
+        if record["expires_at"] < self.clock():
+            return Reason.AUTHORITY_EXPIRED
+        if record["scope"]["recovery_epoch"] != state["recovery_epoch"]:
+            return Reason.AUTHORITY_RECOVERY_EPOCH_STALE
+        return None
+
     def consume(self, nonce: str, expected_scope: AuthorityScope) -> Decision:
         return self.consume_digest(self._digest_nonce(nonce), expected_scope)
 
@@ -94,15 +107,9 @@ class AuthorityService:
         try:
             with self.store.transaction() as state:
                 record = state["authorities"].get(nonce_digest)
-                reason: Reason | None = None
-                if record is None:
-                    reason = Reason.AUTHORITY_MISSING
-                elif record["consumed"]:
-                    reason = Reason.AUTHORITY_REPLAY
-                elif record["expires_at"] < self.clock():
-                    reason = Reason.AUTHORITY_EXPIRED
-                elif record["scope"]["recovery_epoch"] != state["recovery_epoch"]:
-                    reason = Reason.AUTHORITY_RECOVERY_EPOCH_STALE
+                reason = self.refusal(state, nonce_digest)
+                if reason is not None:
+                    pass
                 elif record["scope"]["parameters_digest_sha256"] != expected_scope.parameters_digest_sha256:
                     reason = Reason.AUTHORITY_PARAMETERS_MISMATCH
                 elif record["scope"] != asdict(expected_scope):

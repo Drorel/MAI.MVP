@@ -1,5 +1,5 @@
 @echo off
-rem Removes MAI from one project folder.
+rem Removes MAI from the projects the user chooses: one, several or all.
 setlocal
 set "SETUP=%~dp0MAI\product\setup\mai_setup.py"
 set "PY=%~dp0MAI\python\python.exe"

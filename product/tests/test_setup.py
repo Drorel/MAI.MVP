@@ -62,7 +62,7 @@ class GuidedSetupTests(unittest.TestCase):
         kept = self.run_setup("uninstall", answers="\n")
         self.assertIn("Nothing was removed", kept.stdout.decode("utf-8"))
         self.assertTrue(self.hooks(".claude/settings.local.json"))
-        removed = self.run_setup("uninstall", answers="1\n").stdout.decode("utf-8")
+        removed = self.run_setup("uninstall", answers="1\nyes\n").stdout.decode("utf-8")
         self.assertFalse(self.hooks(".claude/settings.local.json"), removed)
         self.assertIn(str(self.home), removed)
 

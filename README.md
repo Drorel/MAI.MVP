@@ -4,13 +4,13 @@
 
 MAI enforces a methodology for the conversation between a human and an LLM. You keep working in Claude Code, Codex or Gemini (Antigravity CLI). MAI runs behind the app: it gives the assistant a working method, checks your rules in the conversation, makes the assistant record how it checked its work, and holds actions such as push and publish until you approve them. MAI is not an agent, a chat or a model.
 
-**This is a preview:** MAI.MVP ("Most Valuable Player") v0.5.1, for Windows only. In the program itself the name is short: MAI.
+**This is a preview:** MAI.MVP ("Most Valuable Player") v0.5.2, for Windows only. In the program itself the name is short: MAI.
 
 ## Install
 
 You need Windows 10 or 11 (64-bit), and the Claude app (Code tab), Claude Code, Codex or Antigravity CLI (`agy`, for Gemini), signed in. For Claude, update Claude Code first: MAI does not run in an old version, and `START-HERE.txt` in the package names the oldest one that works. You do not need Python.
 
-1. Download `MAI-Setup-v0.5.1.zip` from [Releases](https://github.com/Drorel/MAI.MVP/releases) and extract it.
+1. Download `MAI-Setup-v0.5.2.zip` from [Releases](https://github.com/Drorel/MAI.MVP/releases/) and extract it.
 2. Double-click `Install-MAI.cmd`. The package is not digitally signed, so Windows may show a warning.
 3. In the MAI window, choose your project folder and your app.
 4. Open a new conversation in exactly that folder. In Codex, write `/hooks` once and approve MAI's hooks. In Antigravity, trust the folder when asked; the assistant says in its first reply that MAI is active.
@@ -19,7 +19,7 @@ The package brings its own Python and does not touch any other Python on the com
 
 ## Guide
 
-The help package `MAI-Help-v0.5.1.zip`, also in Releases, has a user guide and a check that only reads. Its source is in [help](help). The guide is an HTML file: [Guide-EN.html](help/Guide-EN.html).
+The help package `MAI-Help-v0.5.2.zip`, also in Releases, has a user guide and a check that only reads. Its source is in [help](help). The guide is an HTML file: [Guide-EN.html](help/Guide-EN.html).
 
 ## Limits
 
@@ -75,13 +75,13 @@ One test, `test_shipped_digest_is_approved_v19_digest`, compares with a file of 
 
 ‏MAI אוכף מתודולוגיה על השיחה בין אדם למודל שפה (LLM). ממשיכים לעבוד ב-Claude Code, ב-Codex או ב-Gemini (Antigravity CLI), ו-MAI פועל מאחורי האפליקציה: הוא נותן לעוזר שיטת עבודה, בודק את הכללים שלך בשיחה, דורש מהעוזר לרשום איך בדק את עבודתו, ועוצר פעולות כמו push ופרסום עד שתאשר. MAI אינו סוכן, אינו צ'אט ואינו מודל.
 
-**זוהי גרסה מוקדמת:** MAI.MVP ‏(Most Valuable Player) v0.5.1, ל-Windows בלבד. בתוכנה עצמה השם הוא MAI, בקיצור.
+**זוהי גרסה מוקדמת:** MAI.MVP ‏(Most Valuable Player) v0.5.2, ל-Windows בלבד. בתוכנה עצמה השם הוא MAI, בקיצור.
 
 ### התקנה
 
 צריך Windows 10 או 11 בגרסת 64 ביט, ואת אפליקציית Claude (לשונית Code), Claude Code, Codex או Antigravity CLI ‏(`agy`, בשביל Gemini), מחוברים לחשבון. לא צריך Python.
 
-1. מורידים את `MAI-Setup-v0.5.1.zip` מ-[Releases](https://github.com/Drorel/MAI.MVP/releases) ומחלצים אותו.
+1. מורידים את `MAI-Setup-v0.5.2.zip` מ-[Releases](https://github.com/Drorel/MAI.MVP/releases/) ומחלצים אותו.
 2. לוחצים לחיצה כפולה על `Install-MAI.cmd`. החבילה אינה חתומה דיגיטלית, ולכן Windows עשוי להציג אזהרה.
 3. בחלון MAI בוחרים את תיקיית הפרויקט ואת האפליקציה.
 4. פותחים שיחה חדשה בדיוק בתיקייה הזו. ב-Codex כותבים פעם אחת ‎`/hooks` ומאשרים את הפעולות של MAI. ב-Antigravity נותנים אמון בתיקייה כשמתבקשים; העוזר אומר בתשובה הראשונה שלו ש-MAI פעיל.
@@ -90,7 +90,7 @@ One test, `test_shipped_digest_is_approved_v19_digest`, compares with a file of 
 
 ### מדריך
 
-חבילת העזרה `MAI-Help-v0.5.1.zip`, גם היא ב-Releases, כוללת מדריך למשתמש ובדיקה שרק קוראת. המקור נמצא בתיקייה [help](help). המדריך הוא קובץ HTML: [Guide-HE.html](help/Guide-HE.html).
+חבילת העזרה `MAI-Help-v0.5.2.zip`, גם היא ב-Releases, כוללת מדריך למשתמש ובדיקה שרק קוראת. המקור נמצא בתיקייה [help](help). המדריך הוא קובץ HTML: [Guide-HE.html](help/Guide-HE.html).
 
 ### מגבלות
 
