@@ -39,7 +39,7 @@ class HelpTextTests(unittest.TestCase):
         self.assertEqual(mai_help.problems(self.data, PAGE.read_text(encoding="utf-8"), layouts), [])
 
     def test_every_screen_of_the_window_has_help(self) -> None:
-        self.assertEqual(set(self.data["screens"]), {"add", "project", "rule", "settings"})
+        self.assertEqual(set(self.data["screens"]), {"add", "everywhere", "method", "project", "rule", "settings"})
         for name, screen in self.data["screens"].items():
             self.assertTrue(screen["steps"] and screen["questions"], name)
 

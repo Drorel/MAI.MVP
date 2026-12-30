@@ -295,9 +295,23 @@ class SummaryTests(unittest.TestCase):
 
     def test_end_signal_follows_the_setting(self) -> None:
         self.mode = "always"
-        self.assertIn("Without asking", self.prompt("we're done for today").detail["summary"])
+        self.assertIn("Without asking (user setting: always), write a short summary.", self.prompt("we're done for today").detail["summary"])
         self.mode = "never"
         self.assertEqual(self.prompt("we're done for today", session="s2").detail["summary"], "")
+
+    def test_the_end_brings_what_the_user_chose(self) -> None:
+        for ending, inside, outside in (("feedback", "what worked well", "Save the summary"),
+                                        ("summary", "Save the summary", "what worked well"), ("both", "main lesson", "?")):
+            self.runtime.ending = lambda: ending  # noqa: B023 - used in this round only
+            self.assertIn(f"always, {ending}" if self.mode == "always" else f"ask, {ending}", self.start("a" + ending).context)
+            notice = self.prompt("סיימנו להיום", session="b" + ending).detail["summary"]
+            self.assertIn(inside, notice)
+            self.assertNotIn(outside, notice)
+        # The Type 1 assessment of a formal closure is the feedback: it is not asked for twice.
+        self.runtime.type1_command = "python mai_cli.py type1 x"
+        self.assertNotIn("what worked well", self.prompt("Close chat", session="c").detail["summary"])
+        self.runtime.ending = lambda: "feedback"
+        self.assertEqual(self.prompt("Close chat", session="d").detail["summary"], "")
 
     def test_saved_summary_suppresses_later_question(self) -> None:
         self.runtime.handle(CoreEvent(

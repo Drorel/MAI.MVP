@@ -20,10 +20,12 @@ def _write(path: Path, value: object) -> None:
         temporary.unlink(missing_ok=True)
 
 SUMMARY_MODES = ("ask", "always", "never")
+# What the assistant writes when the user ends a conversation; "summary" above says when (MM-UR-28, v0.6.0).
+ENDINGS = ("both", "feedback", "summary")
 # MM-UR-07: language of MAI's messages shown to the user. auto = the language of
 # the user's latest message (Hebrew or English).
 LANGUAGES = ("auto", "he", "en")
-DEFAULTS = {"summary": "ask", "language": "auto"}
+DEFAULTS = {"summary": "ask", "ending": "both", "language": "auto"}
 
 
 def settings_path(home: Path) -> Path:
@@ -36,6 +38,8 @@ def load_settings(home: Path) -> dict[str, str]:
         data = json.loads(settings_path(home).read_text(encoding="utf-8"))
         if isinstance(data, dict) and data.get("summary") in SUMMARY_MODES:
             values["summary"] = data["summary"]
+        if isinstance(data, dict) and data.get("ending") in ENDINGS:
+            values["ending"] = data["ending"]
         if isinstance(data, dict) and data.get("language") in LANGUAGES:
             values["language"] = data["language"]
     except (OSError, ValueError):

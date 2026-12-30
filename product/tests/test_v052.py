@@ -503,7 +503,7 @@ class ChangeThatDidNotRun(Base):
 
 class Texts(unittest.TestCase):
     def test_hebrew_digest_items_do_not_start_with_a_latin_word(self) -> None:
-        text = (PRODUCT / "docs/he/PM-001-Digest-v19-he.md").read_text(encoding="utf-8")
+        text = (PRODUCT / "mai/digests/he/PM-001-Digest-v19-he.md").read_text(encoding="utf-8")
         items = re.findall(r"(?m)^\d+\. .*", text)
         self.assertEqual(len(items), 12)
         for item in items:

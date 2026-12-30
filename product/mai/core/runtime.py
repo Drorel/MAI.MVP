@@ -26,7 +26,9 @@ from typing import Callable
 from .authority import AuthorityService
 from .canonical import parameters_digest
 from .contracts import ActionIntent, AuthorityScope, Decision, Outcome, Reason
+from .ending import CLOSURE_RE, CONTENT, END_MAX, END_RE, NAMES
 from .events import CoreEvent, CoreResponse, NativeToolEvent
+from .language import detect_language
 from .rules import Rule, RuleSet
 from .external_action import ExternalActionGuard, ProtectedResourcePolicy, resource_identity
 from .normalizer import ShellGitNormalizer, changes_hook_settings, changes_named_files
@@ -56,26 +58,6 @@ def _nothing_claimed() -> dict:
 
 # Emergency override (MEM-UR-10): explicit, this turn only, with a reason,
 # recorded; it waives one rule for this case and never changes the protocol.
-CLOSURE_RE = re.compile(r"(?im)^[ \t]*(?:close chat|close session|final closure|סגור שיחה|סגירה סופית)[ \t.!]*$")
-# A short message that ends the conversation informally (since v0.2): MAI, not the
-# assistant's attention, triggers the summary question. Whole message only, to avoid false hits.
-# A bare "done" / "זהו" usually means "this step is done", so it needs a time word ("for today").
-_THANKS = r"(?:תודה(?:\s+רבה)?|thanks?(?:\s+(?:you|a\s+lot))?|thx)"
-_BYE = (r"(?:להתראות|ביי|יאללה\s+ביי|לילה\s+טוב|נתראה(?:\s+מחר)?|נמשיך\s+מחר|נדבר\s+מחר"
-        r"|(?:ok(?:ay)?,?\s+)?bye|good\s*night|see\s+you(?:\s+tomorrow)?|talk\s+tomorrow)")
-_WHEN = r"(?:להיום|לבינתיים|for\s+(?:today|now|the\s+day))"
-_DONE = (r"(?:(?:אז\s+)?(?:זהו\s*,?\s*)?(?:סיימנו|סיימתי|גמרנו|גמרתי|נסיים|בוא\s+נסיים|נסגור|זהו|די|מספיק)"
-         r"|(?:ok(?:ay)?,?\s+)?(?:(?:we|i)(?:'re|'m|\s+are|\s+am)\s+)?(?:done|finished)"
-         r"|that'?s\s+(?:all|it)|(?:let'?s\s+)?(?:wrap\s+up|call\s+it\s+a\s+day))")
-_ALONE = (r"(?:(?:סיים|סיום|סגור|נסגור|נסיים)\s+(?:את\s+)?(?:ה)?שיחה|בוא\s+נסיים"
-          r"|(?:let'?s\s+)?(?:end|close|finish)\s+(?:the\s+|this\s+|our\s+)?(?:chat|conversation|session)"
-          r"|let'?s\s+wrap\s+up|let'?s\s+call\s+it\s+a\s+day|we(?:'re|\s+are)\s+done\s+here)")
-# Thanks alone does not end a conversation ("done, thanks" after a step); a time word or a goodbye does.
-# No nested repetition: each tail word is matched one way only (code review 2026-12-14, backtracking).
-END_RE = re.compile(
-    rf"(?i)^\W*(?:{_THANKS}\W*)?(?:{_DONE}\W*{_WHEN}|{_DONE}\W*{_BYE}|{_ALONE}|{_BYE})"
-    rf"(?:\W+(?:{_THANKS}|{_BYE}))*\W*$")
-END_MAX = 80  # an end signal is a short message; longer ones are work requests
 TYPE2_RE = re.compile(r"(?im)^\W*Recommended:?\W*(yes|no)\b(?![ \t]*/)")
 # The rule ID ends at a space or at the end of the line ("MAI override checkpoint? no" is not one).
 OVERRIDE_RE = re.compile(
@@ -89,7 +71,7 @@ RULE_REMOVED = {
                    "it in this project",
     "checkpoint": "MAI's rule that you record a completion checkpoint after changing files: MAI "
                   "does not require one in this project",
-    "summary": "MAI's conversation summary: do not offer or save one unless the user asks",
+    "summary": "MAI's end of a conversation: do not offer or write feedback or a summary unless the user asks",
 }
 
 
@@ -106,7 +88,7 @@ RULE_RESTORED = {
                 "MAI approve push or MAI approve publish",
     "methodology": "MAI requires reading PM-001 again from the next new conversation",
     "checkpoint": "after changing files, record a completion checkpoint again before you finish",
-    "summary": "MAI's conversation summary is offered again when the user ends a conversation",
+    "summary": "MAI's end of a conversation: what the user chose, feedback or a summary, is offered again",
 }
 # In-conversation rule (PM-001-LLM04): a checkpoint must say how it was verified.
 VERIFICATION_RE = re.compile(
@@ -129,6 +111,10 @@ CHECKPOINT_CLASSES = CHANGE_CLASSES - {"git.publish", "external.publish"}
 ContextProvider = Callable[[str], "MethodologyContext"]
 
 
+def own_cut(path: str) -> str:
+    return f"\n[cut by MAI. Before your first reply read all of the user's working method in: {path}]"
+
+
 @dataclass(frozen=True)
 class MethodologyContext:
     text: str | None
@@ -138,24 +124,7 @@ class MethodologyContext:
     # conversation (D-EXAM-01 option C), and its line count.
     primary: str | None = None
     primary_lines: int = 0
-
-
-_HEBREW_RE = re.compile(r"[\u0590-\u05FF]+")
-_LATIN_RE = re.compile(r"[A-Za-z]+")
-_MAI_LINE_RE = re.compile(r"(?im)^[ \t]*MAI[ \t]+\S+.*$")
-
-
-def detect_language(text: str) -> str | None:
-    """'he' or 'en' by words, ignoring MAI command lines; None if no words.
-
-    Hebrew writers mix in English names (files, tools), so a message is Hebrew
-    when at least a third of its words are Hebrew.
-    """
-    text = _MAI_LINE_RE.sub("", text)
-    hebrew, latin = len(_HEBREW_RE.findall(text)), len(_LATIN_RE.findall(text))
-    if not hebrew and not latin:
-        return None
-    return "he" if hebrew * 3 >= hebrew + latin else "en"
+    own_digest: str | None = None  # the file of the user's own digest, when the text holds it
 
 
 _WHEN_RE = re.compile(r"^[ \t]*-[ \t]*When:[ \t]*(\w+)", re.M | re.I)
@@ -323,6 +292,7 @@ class MemRuntime:
         summary_mode: Callable[[], str] | None = None,
         language: Callable[[], str] | None = None,
         summary_command: str = "",
+        ending: Callable[[], str] | None = None,
         assessments_dir: Path | None = None,
         type1_template: Path | None = None,
         type1_command: str = "",
@@ -337,6 +307,7 @@ class MemRuntime:
         self.summary_mode = lambda: "never" if "summary" in self.builtin_off() else mode()
         self.language = language or (lambda: "auto")
         self.summary_command = summary_command
+        self.ending = ending or (lambda: "summary")
         self.rules = rules or RuleSet
         self.project_root = project_root
         # ``critical``: MAI's own files and hook configuration. Changing them
@@ -383,12 +354,12 @@ class MemRuntime:
                          "can prepare it with: mai_cli.py type2 prepare")
         mode = self.summary_mode()
         if mode != "never" and self.summary_command:
-            how = ("ask the user once whether to summarize this conversation; only on yes"
-                   if mode == "ask" else "without asking")
-            lines.append("MAI conversation summary (user setting: " + mode + "): when the user signals "
-                         f"the conversation is ending, {how}, write a short summary (outcome, decisions, "
-                         f"open items, next step) and save it with: {self.summary_command}. The user's "
-                         "answer in this conversation wins over the setting.")
+            what = self.ending()
+            how = (f"ask the user once whether to write {NAMES[what]}; only on yes" if mode == "ask" else "without asking")
+            saved = f" and save the summary with: {self.summary_command}" if what != "feedback" else ""
+            lines.append(f"MAI end of a conversation (user setting: {mode}, {what}): when the user signals the "
+                         f"conversation is ending, {how}, write {NAMES[what]}{saved}. MAI then tells you what "
+                         "belongs in it. The user's answer in this conversation wins over the setting.")
         if problems:
             lines.append("MAI rules: these rule files or rules were ignored: " + "; ".join(problems))
         if texts or json_rules:
@@ -541,6 +512,9 @@ class MemRuntime:
             # are named at its start (D-OWN-08).
             room = max(2_000, 9_900 - len(extra) - 2)
             base = context.text if len(context.text) <= room else context.text[:room - 40] + "\n[truncated by MAI]"
+            if context.own_digest and base != context.text:  # nothing else in the project holds the user's own text
+                tail = own_cut(context.own_digest)
+                base = context.text[:room - len(tail)] + tail
             response = CoreResponse(
                 self._decision(Outcome.ALLOW, Reason.ALLOWED), "none",
                 "methodology-context",
@@ -687,6 +661,10 @@ class MemRuntime:
         if not self.summary_command or not ((len(prompt.strip()) <= END_MAX and END_RE.match(prompt.strip())) or CLOSURE_RE.search(prompt)):
             return ""
         mode = self.summary_mode()
+        closing, what = bool(CLOSURE_RE.search(prompt)), self.ending()
+        if closing and self.type1_command:
+            # The Type 1 assessment of the formal closure is the feedback, in full.
+            mode, what = ("never" if what == "feedback" else mode), "summary"
         if mode == "never":
             return ""
         with self.store.transaction() as state:
@@ -696,19 +674,23 @@ class MemRuntime:
             session["summary_offered"] = True
             self.store.commit(state, {"event": "summary_offered", "session_id": event.session_id,
                                       "turn_id": turn_id, "mode": mode})
-        if mode == "ask" and CLOSURE_RE.search(prompt):
+        if mode == "ask" and closing:
             # Formal closure ends this turn with END OF CONVERSATION, so the question rides in the
             # closure report and the yes, if any, comes in a later message (code review 2026-12-14).
-            how = ("In the closure report, before the Type 1 step, ask in one line whether to save a "
-                   "short summary for the next conversation. If the user says yes in a later message, write it")
+            how = ("In the closure report, before the Type 1 step, ask in one line whether to write "
+                   f"{NAMES[what]}. If the user says yes in a later message, write it")
         elif mode == "ask":
-            how = ("In this reply, ask the user once, in one short line, whether to save a short summary "
-                   "of this conversation for the next one. Only if they say yes, write it")
+            how = ("In this reply, ask the user once, in one short line, whether to write "
+                   f"{NAMES[what]}. Only if they say yes, write it")
         else:
-            how = "Without asking (user setting: always), write"
-        return (f"MAI: the user signals the conversation is ending. {how} (outcome, decisions, open "
-                f"items, next step) and save it with: {self.summary_command}. An answer the user "
-                "already gave in this conversation wins.")
+            how = f"Without asking (user setting: always), write {NAMES[what]}"
+        parts = [f"MAI: the user signals the conversation is ending. {how}. It holds {CONTENT[what]}."]
+        if what != "summary":
+            parts.append("Write the feedback in your reply.")
+        if what != "feedback":
+            parts.append(f"Save the summary with: {self.summary_command}."
+                         + (" Add the main lesson of the feedback to it in one line." if what == "both" else ""))
+        return " ".join([*parts, "An answer the user already gave in this conversation wins."])
 
     def _is_banned(self, intent: ActionIntent) -> bool:
         if intent.action_class == "mai.files":

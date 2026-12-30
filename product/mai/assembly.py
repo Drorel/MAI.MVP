@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import hashlib
 import re
+import time
+import uuid
 import os
 import shutil
 from pathlib import Path
@@ -11,17 +13,18 @@ from typing import Any
 from .core.rules import load_rules
 from .core.runtime import RULE_REMOVED, removed_rule_text
 from .settings import load_builtin_off, load_settings
+from .core.atomic_fs import replace_atomic
 from .core.authority import AuthorityService
 from .core.binding import BindingFailure, MethodologyRuntime
 from .core.contracts import Reason
 from .core.external_action import ExternalActionGuard, ProtectedResourcePolicy
 from .core.normalizer import ShellGitNormalizer
-from .core.runtime import MemRuntime, MethodologyContext
+from .core.runtime import MemRuntime, MethodologyContext, own_cut
 from .core.state import ProjectStateStore
 from .core.strategies import CompletionStrategy
 from .installation import STORE_RESOLVER, Installation, InstallationError
 
-CONTEXT_LIMIT = 7_500  # Claude caps SessionStart context at 10,000 chars; the rest is for continuity.
+CONTEXT_LIMIT = 8_000  # Claude caps SessionStart context at 10,000 chars; the rest is for continuity.
 CORRECTION_BOUND = 2
 # Hook configuration that would let the agent switch MAI off (project level),
 # plus user-level and managed settings. Changing these needs "MAI approve config".
@@ -114,6 +117,63 @@ def approved_digest(primary: Path, digest_dir: Path = DIGEST_DIR) -> str | None:
     return None
 
 
+# The user's own version of the digest (v0.6.0). MAI's file, so the assistant cannot change it; the user
+# changes it in the MAI window. The original is never touched, and PM-001 itself stays as installed.
+DIGEST_LIMIT = 4_500  # characters: a longer one would be cut at the start of a conversation
+OWN_NOTE = ("The user changed this summary of the working method. Where it differs from PM-001 or from anything else "
+            "MAI says about the method, follow the user's version.")
+
+
+def hebrew(primary: Path, digest: bool, digest_dir: Path = DIGEST_DIR) -> str:
+    """MAI's Hebrew translation of the installed PM-001 or of its digest, for reading; "" when there is none."""
+    version = re.search(r"_(v\d+)-", primary.name)
+    if version is None or approved_digest(primary, digest_dir) is None:  # a changed PM-001: not its translation
+        return ""
+    try:
+        text = (digest_dir / "he" / f"PM-001-{'Digest-' if digest else ''}{version.group(1)}-he.md").read_text(encoding="utf-8")
+    except OSError:
+        return ""
+    return text.split("\n---\n", 1)[-1].strip() if digest else text
+
+
+def own_digest_path(home: Path) -> Path:
+    """Text that the assistant can also read: "date:" and "base:", then "---", then the user's digest."""
+    return home / "methodology-digest.md"
+
+
+def _text_id(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def own_digest(home: Path) -> dict[str, str] | None:
+    """{"text", "date", "base"}; base is the ID of the original that the user started from."""
+    try:
+        head, sep, text = own_digest_path(home).read_text(encoding="utf-8-sig").partition("\n---\n")
+    except (OSError, ValueError):
+        return None
+    fields = {name: value.strip() for name, colon, value in (line.partition(":") for line in head.splitlines()) if colon}
+    if not sep or not text.strip() or not {"date", "base"} <= set(fields):
+        return None
+    return {"text": text.strip(), "date": fields["date"], "base": fields["base"]}
+
+
+def save_own_digest(home: Path, text: str, original: str) -> None:
+    path = own_digest_path(home)
+    temporary = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
+    try:
+        temporary.write_text(f"date: {time.strftime('%Y-%m-%d')}\nbase: {_text_id(original)}\n---\n{text}\n",
+                             encoding="utf-8", newline="\n")
+        replace_atomic(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def digest_text(home: Path, primary: Path) -> str | None:
+    """What the assistant gets: the user's own version, else the approved digest of the installed PM-001."""
+    own = own_digest(home)
+    return f"{OWN_NOTE}\n\n{own['text'].strip()}" if own else approved_digest(primary)
+
+
 def methodology_context(installation: Installation, project_id: str,
                         off: frozenset[str] = frozenset(),
                         rule_approvals: frozenset[str] = frozenset()) -> MethodologyContext:
@@ -186,7 +246,7 @@ def methodology_context(installation: Installation, project_id: str,
             "and record a completion checkpoint by running:",
             f"  {checkpoint_command(installation)}",
         ]
-    summary = approved_digest(primary) if primary is not None else None
+    summary = digest_text(installation.home, primary) if primary is not None else None
     if summary:
         # After the enforcement block, so a tight context budget cuts the digest, not the rules.
         lines += ["", summary]
@@ -196,8 +256,11 @@ def methodology_context(installation: Installation, project_id: str,
         if room <= 200:
             break
         text += "\n\n" + (body if len(body) <= room else body[: room - 40] + "\n[truncated by MAI]")
+    own = str(own_digest_path(installation.home)) if own_digest(installation.home) else None
+    if own and len(text) > CONTEXT_LIMIT:  # the window keeps the limit, an edit of the file itself does not
+        text = text[:CONTEXT_LIMIT - len(own_cut(own))] + own_cut(own)
     return MethodologyContext(text[:CONTEXT_LIMIT], Reason.ALLOWED, digest,
-                              str(primary) if primary else None, primary_lines)
+                              str(primary) if primary else None, primary_lines, own)
 
 
 def _rule_approvals(files: list[Path]) -> frozenset[str]:
@@ -245,6 +308,7 @@ def build_runtime(installation: Installation, project_id: str, project: dict[str
         type1_command=checkpoint_command(installation).replace(
             'checkpoint "<what changed and how you verified it>"', 'type1 "<path of the Type 1 file>"'),
         summary_mode=lambda: load_settings(installation.home)["summary"],
+        ending=lambda: load_settings(installation.home)["ending"],
         language=lambda: load_settings(installation.home)["language"],
         summary_command=checkpoint_command(installation).replace(
             'checkpoint "<what changed and how you verified it>"', 'summary "<the summary>"'),

@@ -16,8 +16,11 @@ from unittest import mock
 PRODUCT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PRODUCT))
 
-from mai import cli  # noqa: E402
+from mai import cli, conversation  # noqa: E402
+from mai.assembly import CONTEXT_LIMIT, build_runtime, methodology_context, own_digest  # noqa: E402
+from mai.core.events import CoreEvent  # noqa: E402
 from mai.core.rules import load_rules  # noqa: E402
+from mai.installation import Installation  # noqa: E402
 from mai.window import desktop, rules_file, server  # noqa: E402
 from mai.window.rules_file import RuleProblem  # noqa: E402
 
@@ -485,13 +488,176 @@ class WindowTests(unittest.TestCase):
                     with self.subTest(title=title, text=fits):
                         self.assertIsNotNone(re.search(rules_file.to_pattern(words(unless)), fits, re.I))
 
+    # ------------------------------------- rules for all projects, ordinary conversations
+    def test_rules_for_all_projects_are_changed_here_and_apply_everywhere(self) -> None:
+        project = self.add_project()
+        self.assertEqual(self.save(project, title="mine", required="x")[0], 200)
+        page = self.ok("project", {"project": "all"})
+        self.assertEqual((page["id"], page["rules"], page["next_id"]), ("all", [], "MY-002"))
+        # The ID of a project's rule would switch that rule off.
+        self.assertEqual(self.save("all", title="t", required="x", id="my-001")[1]["error"], "id-taken")
+        status, page = self.save("all", title="Next", required="Name the next step", action="reply:correct", unless=words("next step"))
+        self.assertEqual((status, page["rules"][0]["id"], page["rules"][0]["chat"]), (200, "MY-002", "correct"))
+        self.assertEqual([title for title, _ in self.ok("project", {"project": project})["shared"]], ["Next"])
+        self.assertTrue(load_rules([self.home / "Project-Rules.md"]).reply_rules[0].breached("done"))
+        page = self.ok("delete-rule", {"project": "all", "revision": page["revision"], "index": 0})
+        self.assertEqual(page["rules"], [])
+        self.assertEqual(len(list((self.home / "rules-history").iterdir())), 1)
+
+    def test_a_rule_that_is_only_told_does_not_become_enforced_over_a_project_rule(self) -> None:
+        project = self.add_project()
+        self.assertEqual(self.save(project, title="mine", required="x", action="reply:warn", reply=words("a"))[0], 200)
+        (self.home / "Project-Rules.md").write_text("## MY-001 — Shared\n\n**Required Application:** x\n", encoding="utf-8")
+        self.assertEqual(self.save("all", 0, title="Still told")[0], 200)
+        self.assertEqual(self.save("all", 0, action="reply:warn", reply=words("b"))[1]["error"], "id-taken")
+        self.assertEqual(self.save("all", 0, id="MY-002", action="reply:warn", reply=words("b"))[0], 200)
+        self.assertEqual(self.ok("project", {"project": project})["rules"][0]["problem"], "")
+        # The same when a rule that could not be read is repaired.
+        bad = "## MY-001 — Shared\n\n**Required Application:** x\n\n**Enforcement:**\n- When: reply\n- Action: warn\n- Reply: (bar\n"
+        (self.home / "Project-Rules.md").write_text(bad, encoding="utf-8")
+        self.assertEqual(self.save("all", 0, text=bad.replace("(bar", "bar"))[1]["error"], "id-taken")
+        self.assertEqual(self.save("all", 0, text=bad.replace("(bar", "bar").replace("MY-001", "MY-002"))[0], 200)
+        self.assertEqual(self.ok("project", {"project": project})["rules"][0]["problem"], "")
+
+    def test_the_page_has_a_text_for_all_projects_where_it_asks_for_one(self) -> None:
+        import re
+        page = server.PAGE.read_text(encoding="utf-8")
+        for key in {"locked", "unreadable", "delBody", "deleted", "saved", "savedTold"}:
+            self.assertEqual(len(re.findall(rf"\b{key}All: ", page)), 2, key)
+        for key in ("more", "moreRules", "moreAll"):
+            self.assertEqual(len(re.findall(rf"\b{key}: ", page)), 2, key)  # one name, one text in each language
+        self.assertEqual(len(re.findall(r"\btextFor\b\s*(?:=|\()", page)), 5)  # nothing inside the page hides it
+
+    def test_what_each_rule_does_in_an_ordinary_conversation(self) -> None:
+        for number, action in enumerate(rules_file.ACTIONS):
+            more = {"commands": words("rm")} if action.partition(":")[0] in ("warn", "deny", "approve") else {}
+            status, page = self.save("all", title=f"R{number}", required="x", action=action, reply=words("a"),
+                                     prompt=words("b"), requires="Status.md", **more)
+            self.assertEqual(status, 200, (action, page))
+        shown = dict(zip(rules_file.ACTIONS, (rule["chat"] for rule in page["rules"])))
+        for action, effect in shown.items():
+            expected = {"": "told", "reply:correct": "correct", "reply:warn": "warn", "prompt:remind": "remind"}.get(action, "no")
+            self.assertEqual(effect, expected, action)
+
+    def test_the_plugin_file_is_made_and_known(self) -> None:
+        self.assertIsNone(self.ok("project", {"project": "all"})["plugin"]["made"])
+        self.refused("show-plugin", {}, "plugin-gone")
+        made = Path(self.ok("make-plugin")["path"])
+        self.assertEqual((made.name, made.parent), ("MAI-Conversations-1.zip", self.home / "downloads"))
+        with mock.patch.object(desktop, "show_file") as show:
+            self.ok("show-plugin", {"path": "C:/Windows/notepad.exe"})
+        show.assert_called_once_with(made)
+        page = self.save("all", title="t", required="x")[1]
+        self.assertTrue(page["plugin"]["made"]["changed"])
+        made.unlink()
+        self.assertFalse(self.ok("project", {"project": "all"})["plugin"]["made"]["there"])
+        self.refused("show-plugin", {}, "plugin-gone")
+
+    @unittest.skipUnless(os.name == "nt", "Windows only")
+    def test_the_folder_window_comes_in_front(self) -> None:
+        """Windows opened it behind the MAI window, so the user saw nothing (Owner's test 2026-12-30)."""
+        user = mock.Mock()
+        with mock.patch.object(desktop, "_user32", return_value=user), \
+                mock.patch.object(desktop, "_folder_windows", side_effect=[[1], [1], [2, 1]]):
+            desktop._bring_new_forward({1})
+        self.assertEqual([call.args[:2] for call in user.SetWindowPos.call_args_list], [(2, -1), (2, -2)])
+        user.reset_mock()  # a tab in a window that was open: the folder window that is in front of the others
+        with mock.patch.object(desktop, "_user32", return_value=user), \
+                mock.patch.object(desktop, "_folder_windows", return_value=[3, 1]):
+            desktop._bring_new_forward({1, 3}, seconds=0.3)
+        self.assertEqual([call.args[:2] for call in user.SetWindowPos.call_args_list], [(3, -1), (3, -2)])
+
+    def test_rules_that_are_too_long_are_told_before_a_file_is_made(self) -> None:
+        for number in range(3):
+            page = self.save("all", title=f"t{number}", required="word " * 700)[1]
+        self.assertEqual(page["plugin"]["problem"], "too-long")
+        self.refused("make-plugin", {}, "too-long")
+        self.assertFalse((self.home / "downloads").exists())
+
     # --------------------------------------------------------------- settings
     def test_settings(self) -> None:
         self.ok("settings", {"summary": "never", "language": "he"})
         self.ok("settings", {"language": "en"})
         state = self.ok("state")
-        self.assertEqual((state["settings"], state["language"]), ({"summary": "never", "language": "en"}, "en"))
+        self.assertEqual((state["settings"], state["language"]), ({"summary": "never", "ending": "both", "language": "en"}, "en"))
         self.refused("settings", {"summary": "sometimes"}, "setting")
+        self.refused("settings", {"ending": "poem"}, "setting")
+        self.assertEqual(self.ok("settings", {"ending": "feedback"})["ending"], "feedback")
+        with mock.patch.object(server, "save_settings", side_effect=PermissionError("locked")):
+            self.refused("settings", {"ending": "summary"}, "settings-file")
+        self.assertEqual(self.ok("state")["settings"]["ending"], "feedback")
+
+    # --------------------------------------------------------------- the working method
+    def test_the_user_reads_the_method_and_keeps_an_own_digest(self) -> None:
+        project = self.add_project()
+        first = self.ok("method")
+        self.assertIsNone(first["own"])
+        self.assertIn("PM-001 OPERATING DIGEST", first["original"])
+        self.assertIn("תקציר הפעלה", first["original_he"])
+        self.assertIn("# 11. Success Criterion", first["full"])
+        self.assertIn("תרגום לעברית", first["full_he"])
+        self.refused("save-method", {"text": "  ", "revision": first["revision"]}, "method-empty")
+        self.refused("save-method", {"text": "x" * (first["limit"] + 1), "revision": first["revision"]}, "method-long")
+        self.refused("save-method", {"text": "mine", "revision": "old"}, "changed")
+
+        mine = "תמיד לשאול לפני שמשנים את נושא העבודה."
+        saved = self.ok("save-method", {"text": mine + "\r\n", "revision": first["revision"]})
+        self.assertEqual((saved["own"]["text"], saved["own"]["old"]), (mine, False))
+        installation = Installation.load(self.home)
+        text = methodology_context(installation, project).text
+        self.assertIn(mine, text)
+        self.assertIn("follow the user's version", text)
+        self.assertNotIn("PM-001 OPERATING DIGEST", text)
+        self.assertIn(mine, conversation.content(installation).files["scripts/for-the-assistant.md"].decode("utf-8"))
+        self.assertTrue(self.ok("project", {"project": project})["verified"], "PM-001 itself did not change")
+
+        back = self.ok("save-method", {"text": None, "revision": saved["revision"]})
+        self.assertIsNone(back["own"])
+        self.assertIn("PM-001 OPERATING DIGEST", methodology_context(installation, project).text)
+        kept = list((self.home / "methodology-history").glob("digest-*.md"))
+        self.assertEqual(len(kept), 1)
+        self.assertIn(mine, kept[0].read_text(encoding="utf-8"))
+
+    def test_the_longest_own_digest_is_not_cut(self) -> None:
+        project, now = self.add_project(), self.ok("method")
+        self.ok("save-method", {"text": "x" * (now["limit"] - 4) + " END", "revision": now["revision"]})
+        self.assertTrue(methodology_context(Installation.load(self.home), project).text.endswith(" END"))
+
+    def test_an_own_digest_that_long_rules_cut_is_named_to_the_assistant(self) -> None:
+        project, now = self.add_project(), self.ok("method")
+        self.ok("save-method", {"text": "x" * 4_000 + " END", "revision": now["revision"]})
+        (self.home / "Project-Rules.md").write_text(
+            "## A-1 — Long\n\n**Required Application:** " + "word " * 700 + "\n", encoding="utf-8")
+        installation, found, _, root = self.server.window._project(project)
+        runtime = build_runtime(installation, found, {"project_root": str(root)})
+        text = runtime.handle(CoreEvent(kind="session_start", platform="test", session_id="s", cwd=str(root), source="startup")).context
+        self.assertNotIn(" END", text)
+        self.assertIn(f"read all of the user's working method in: {self.home / 'methodology-digest.md'}", text)
+        self.assertIn("## A-1", text)
+
+    def test_a_digest_file_edited_by_hand(self) -> None:
+        """A byte order mark is accepted, and a text over the limit is cut with a pointer to the file."""
+        installation, found, _, _ = self.server.window._project(self.add_project())
+        path = self.home / "methodology-digest.md"
+        path.write_text("date: 2026-12-30\nbase: 0\n---\nmine " + "x" * 20_000, encoding="utf-8-sig")
+        self.assertTrue(own_digest(self.home)["text"].startswith("mine x"))
+        text = methodology_context(installation, found).text
+        self.assertTrue(text.endswith(f"read all of the user's working method in: {path}]"))
+        self.assertLessEqual(len(text), CONTEXT_LIMIT)
+
+    def test_an_unchanged_digest_is_not_an_own_version(self) -> None:
+        now = self.ok("method")
+        for text in (now["original"], now["original_he"]):
+            self.assertIsNone(self.ok("save-method", {"text": text, "revision": now["revision"]})["own"])
+
+    def test_an_own_digest_tells_when_the_original_changed_and_survives_damage(self) -> None:
+        now = self.ok("method")
+        self.ok("save-method", {"text": "mine", "revision": now["revision"]})
+        path = self.home / "methodology-digest.md"
+        path.write_text("date: 2026-12-30\nbase: 0\n---\nmine\n", encoding="utf-8")
+        self.assertTrue(self.ok("method")["own"]["old"])
+        path.write_text("{broken", encoding="utf-8")
+        self.assertIsNone(self.ok("method")["own"])
 
 
 class WindowProcessTests(unittest.TestCase):

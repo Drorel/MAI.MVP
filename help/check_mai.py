@@ -18,8 +18,8 @@ import time
 from pathlib import Path
 
 sys.dont_write_bytecode = True  # the installed files stay as they are
-MADE_FOR = "0.5.2"
-PROGRAM = "54339a09af02241e2d3493e7bbd31d5842773e7ae3bdb256aa5b84a5c1b68940"  # program_digest() of that version
+MADE_FOR = "0.6.0"
+PROGRAM = "e77ffd2c3f7cfae96a9e909fbc7db171c27e01ac6e8d65953715c92e2f4a47fd"  # program_digest() of that version
 MARKER = "mai_cli.py"
 APPS = {"Claude": (".claude", "settings.local.json"), "Codex": (".codex", "hooks.json"),
         "Gemini (Antigravity)": (".agents", "hooks.json")}

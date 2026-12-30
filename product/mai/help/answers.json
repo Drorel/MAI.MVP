@@ -142,12 +142,68 @@
       "en": {"a": "**MAI's language**: the language MAI writes to you in, here and in conversations. “The language I write in” picks Hebrew or English by your latest message."}
     },
     "settings.summary": {
-      "he": {"a": "**סיכום בסוף שיחה**: כשאתה כותב ״סיימנו להיום״, העוזר שואל אם לשמור סיכום קצר, שומר תמיד, או לא שומר. השיחה הבאה מתחילה מהסיכום."},
-      "en": {"a": "**Summary at the end of a conversation**: when you write “done for today”, the assistant asks whether to save a short summary, always saves one, or never does. The next conversation starts from it."}
+      "he": {"a": "**סיכום בסוף שיחה**: כשאתה כותב ״סיימנו להיום״, העוזר שואל אם לכתוב משוב וסיכום, כותב תמיד, או לא כותב. בפרויקט השיחה הבאה מתחילה מהסיכום."},
+      "en": {"a": "**Summary at the end of a conversation**: when you write “done for today”, the assistant asks whether to write feedback and a summary, always writes them, or never does. In a project the next conversation starts from the summary."}
+    },
+    "settings.ending": {
+      "he": {"a": "**תוכן סיכום**: משוב מתודולוגי על השיחה, סיכום, או שניהם. המשוב אומר מה עבד טוב, מה עלה לך בזמן מיותר, איפה העוזר לא עבד לפי השיטה, ומה כדאי לשנות."},
+      "en": {"a": "**What the summary contains**: feedback on the work by the method, a summary, or both. The feedback says what worked well, what cost you time for nothing, where the assistant did not work by the method, and what to change."}
+    },
+    "method.digest": {
+      "he": {"a": "זה הטקסט שהעוזר מקבל בתחילת כל שיחה. בחלון בעברית מוצג תרגום."},
+      "en": {"a": "This is the text the assistant gets at the start of every conversation."}
+    },
+    "method.own": {
+      "he": {"a": "העוזר מקבל עכשיו את הגרסה שלך. **החזרת התקציר המקורי** מחזירה את זו של MAI, ועותק של שלך נשמר."},
+      "en": {"a": "The assistant now gets your version. **Bring back the original** returns MAI's, and a copy of yours is kept."}
+    },
+    "method.edit": {
+      "he": {"a": "**עריכת התקציר** פותחת אותו לשינוי. אחרי השמירה פתח שיחה חדשה; לשיחות רגילות צור קובץ חדש במסך **שיחות רגילות**."},
+      "en": {"a": "**Edit the digest** opens it for changes. After saving, open a new conversation; for ordinary conversations, make a new file on the **Ordinary conversations** screen."}
+    },
+    "q.digest-or-rule": {
+      "he": {"q": "לשנות את התקציר או להוסיף כלל?", "a": "כלל, אם אתה רוצה ש-MAI יבדוק: תשובה שמפרה אותו חוזרת לתיקון. התקציר הוא הנחיה לדרך העבודה; MAI לא בודק שהעוזר פעל לפיו."},
+      "en": {"q": "Change the digest or add a rule?", "a": "A rule, if you want MAI to check it: a reply that breaks it goes back to be corrected. The digest is guidance on the way of working; MAI does not check that the assistant followed it."}
+    },
+    "q.edit-full": {
+      "he": {"q": "למה אי אפשר לערוך את PM-001 עצמו?", "a": "זה המסמך המאושר, ו-MAI בודק שלא השתנה. מה שתכתוב בתקציר גובר עליו במקום שבו הם שונים."},
+      "en": {"q": "Why can I not edit PM-001 itself?", "a": "It is the approved document, and MAI checks that it did not change. What you write in the digest wins where the two differ."}
     },
     "q.settings": {
       "he": {"q": "על מה ההגדרות משפיעות?", "a": "ההגדרות חלות על כל הפרויקטים. הן לא משנות אילו כללים נאכפים."},
       "en": {"q": "What do the settings change?", "a": "The settings apply to all projects. They do not change which rules are enforced."}
+    },
+    "every.rules": {
+      "he": {"a": "**הוספת כלל** מוסיפה כלל שחל בכל הפרויקטים. ליד כל כלל כתוב מה הוא עושה בפרויקטים ומה בשיחה רגילה."},
+      "en": {"a": "**Add a rule** adds a rule that applies in all projects. Each rule says what it does in projects and what in an ordinary conversation."}
+    },
+    "every.make": {
+      "he": {"a": "לחץ **יצירת קובץ לשיחות רגילות**. הקובץ נשמר בתיקיית ההורדות, והיא נפתחת. שום דבר לא נשלח: אתה מעלה אותו ל-Claude בעצמך."},
+      "en": {"a": "Press **Make the file for ordinary conversations**. It is saved in your Downloads folder, which then opens. Nothing is sent: you upload it to Claude yourself."}
+    },
+    "every.old": {
+      "he": {"a": "הכללים השתנו מאז הקובץ האחרון. לחץ **יצירת קובץ חדש**, מחק ב-Claude את התוסף הישן והעלה את החדש."},
+      "en": {"a": "The rules changed since the last file. Press **Make a new file**, delete the old plugin in Claude and upload the new one."}
+    },
+    "every.upload": {
+      "he": {"a": "העלה את הקובץ ל-Claude לפי השלבים שבתחתית המסך, ופתח שיחה חדשה."},
+      "en": {"a": "Upload the file to Claude by the steps at the bottom of the screen, and open a new conversation."}
+    },
+    "q.ordinary": {
+      "he": {"q": "מה זו שיחה רגילה?", "a": "שיחה באפליקציה של Claude שלא נפתחה בתיקיית פרויקט. MAI פועל שם דרך תוסף שאתה מעלה לחשבון שלך: הוא נותן לעוזר את שיטת העבודה ואת הכללים שלך, ובודק כל תשובה. זה עובד רק בחשבון שיש בו השיחה המאוחדת של Claude, ולא ב-ChatGPT או ב-Gemini."},
+      "en": {"q": "What is an ordinary conversation?", "a": "A conversation in the Claude app that was not opened in a project folder. MAI works there through a plugin that you upload to your account: it gives the assistant the working method and your rules, and checks each reply. It works only in an account that has Claude's unified conversation, and not in ChatGPT or Gemini."}
+    },
+    "q.ordinary-less": {
+      "he": {"q": "מה MAI לא עושה בשיחה רגילה?", "a": "הוא לא עוצר פעולות ולא רושם בדיקות. את הסיכום שבסוף השיחה הוא לא מעביר: תעתיק אותו בעצמך לשיחה הבאה. תשובה חוזרת לתיקון פעם אחת בלבד, וכל שיחה עומדת לבדה."},
+      "en": {"q": "What does MAI not do in an ordinary conversation?", "a": "It does not stop actions or record checks. It does not carry over the summary at the end of a conversation: you copy it into the next one yourself. A reply goes back only once, and each conversation stands alone."}
+    },
+    "q.ordinary-missing": {
+      "he": {"q": "השורה ״MAI פעיל בשיחה הזו״ לא מופיעה", "a": "1. האם השיחה חדשה, ונפתחה אחרי שהעלית את הקובץ?\n2. האם `MAI - my rules` מופיע ברשימת התוספים של Claude?\n3. ייתכן שבחשבון שלך עדיין יש רק הצ׳אט הישן. הוא מתעלם מתוספים כאלה בלי להודיע."},
+      "en": {"q": "The line “MAI is active in this conversation” is missing", "a": "1. Is the conversation new, opened after you uploaded the file?\n2. Is `MAI - my rules` in Claude's list of plugins?\n3. Your account may still have only the old chat. It ignores such plugins without saying so."}
+    },
+    "q.ordinary-old": {
+      "he": {"q": "בתשובה מופיע מספר ישן של כללים", "a": "התוסף הישן עדיין מותקן. מחק אותו ב-Claude ורק אחר כך העלה את הקובץ החדש. הכפתור **Replace** של Claude לא החליף אותו כשבדקנו."},
+      "en": {"q": "The reply shows an old number of the rules", "a": "The old plugin is still installed. Delete it in Claude, and only then upload the new file. Claude's **Replace** button did not replace it when we tested."}
     },
     "g.what": {
       "he": {"q": "מה MAI עושה?", "a": "הוא נותן לעוזר שיטת עבודה (PM-001), דורש מהעוזר לרשום איך בדק שינוי, עוצר העלאה ופרסום עד שתאשר, אוכף את הכללים שלך, ושומר את הקבצים של MAI מפני העוזר."},
@@ -171,6 +227,51 @@
     }
   },
   "screens": {
+    "everywhere": {
+      "steps": [
+        {
+          "id": "proj.unreadable",
+          "when": "rules-unreadable",
+          "show": "rules-problem"
+        },
+        {
+          "id": "every.rules",
+          "show": "add-rule"
+        },
+        {
+          "id": "every.make",
+          "when": "no-plugin",
+          "show": "make-plugin"
+        },
+        {
+          "id": "every.old",
+          "when": "plugin-old",
+          "show": "make-plugin"
+        },
+        {
+          "id": "every.upload",
+          "when": "plugin-made",
+          "show": "plugin-steps"
+        }
+      ],
+      "questions": [
+        {
+          "id": "q.ordinary"
+        },
+        {
+          "id": "q.ordinary-less"
+        },
+        {
+          "id": "q.ordinary-missing"
+        },
+        {
+          "id": "q.ordinary-old"
+        },
+        {
+          "id": "q.not-active"
+        }
+      ]
+    },
     "add": {
       "steps": [
         {"id": "add.first", "when": "first-run"},
@@ -209,10 +310,19 @@
       ],
       "questions": [{"id": "q.which-kind", "show": "does"}, {"id": "q.words-or-pattern"}, {"id": "q.word-file"}, {"id": "q.rule-not-working"}]
     },
+    "method": {
+      "steps": [
+        {"id": "method.digest", "show": "digest"},
+        {"id": "method.own", "when": "own-digest", "show": "digest-back"},
+        {"id": "method.edit", "show": "digest-edit"}
+      ],
+      "questions": [{"id": "q.digest-or-rule"}, {"id": "q.edit-full", "show": "full-method"}]
+    },
     "settings": {
       "steps": [
         {"id": "settings.language", "show": "language"},
-        {"id": "settings.summary", "show": "summary"}
+        {"id": "settings.summary", "show": "summary"},
+        {"id": "settings.ending", "show": "ending"}
       ],
       "questions": [{"id": "q.settings"}]
     }

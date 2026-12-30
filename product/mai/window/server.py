@@ -18,15 +18,16 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Callable
 
-from .. import rules_page
+from .. import conversation, rules_page
 from ..adapters import ADAPTERS
-from ..assembly import methodology_context, rule_files
+from ..assembly import (DIGEST_LIMIT, _template, _text_id, approved_digest, hebrew, methodology_context, own_digest,
+                        own_digest_path, rule_files, save_own_digest)
 from ..cli import (_command, _log_error, configured_projects, enable_project, hooked_platforms,
                    sync_user_hook, write_hook_config)
 from ..core.atomic_fs import replace_atomic
 from ..core.rules import decode_rules, load_rules
 from ..installation import Installation, InstallationError, find_project
-from ..settings import (LANGUAGES, REMOVABLE_RULES, SUMMARY_MODES, load_builtin_off, load_settings,
+from ..settings import (ENDINGS, LANGUAGES, REMOVABLE_RULES, SUMMARY_MODES, load_builtin_off, load_settings,
                         save_builtin_off, save_settings)
 from .. import help as mai_help
 from . import desktop, rules_file
@@ -38,6 +39,7 @@ KEPT_COPIES = 20
 FIRST_VISIT_SECONDS = 120
 CLOSED_SECONDS = 12
 BEAT_SECONDS = 3
+ALL = "all"  # the rules for all projects, where the page would name a project
 
 
 def help_data() -> str:
@@ -101,10 +103,50 @@ class Window:
         except UnicodeDecodeError as exc:
             raise WindowError("file", f"{path}: {exc}") from exc
 
-    def project(self, data: dict[str, Any]) -> dict[str, Any]:
-        installation, project_id, info, root = self._project(data.get("project"))
+    def _reserved(self) -> frozenset[str]:
+        """The rule IDs of every project: a rule for all projects with such an ID would switch that one off."""
+        found: set[str] = set()
+        for root, _ in configured_projects(self.home):
+            rules = load_rules(rule_files(Installation.load(self.home), root)[2:])
+            found |= rules.ids() | {rule_id.lower() for rule_id, _, _ in rules.texts}
+        return frozenset(found)
+
+    def everywhere(self, data: dict[str, Any]) -> dict[str, Any]:
+        """The rules for all projects, and the file that takes them to ordinary Claude conversations."""
+        installation = Installation.load(self.home)
         language = self._language(data.get("language"))
-        files = rule_files(installation, root)
+        files = conversation.rule_files(installation)
+        value = self._rules(files, language)
+        kinds = conversation.effects(load_rules(files))
+        for rule in value["rules"]:
+            enforced = any(block.enforced for block in rules_file.blocks(rule["text"]))
+            rule["chat"] = "" if rule["problem"] else kinds.get((rule["id"].lower(), enforced), "")
+        taken = {rule["id"].lower() for rule in value["rules"]} | self._reserved()
+        taken |= {rule_id.lower() for rule_id, _, _ in rules_page.described(load_rules(files), language)}
+        return {**value, "id": ALL, "path": str(files[-1]), "platforms": [], "verified": True, "always": [], "shared": [],
+                "next_id": rules_file.next_id(taken), "plugin": conversation.status(installation)}
+
+    def make_plugin(self, data: dict[str, Any]) -> dict[str, Any]:
+        with self._lock:
+            installation = Installation.load(self.home)
+            try:
+                target = conversation.make(installation, desktop.downloads(self.home))
+            except conversation.PluginProblem as exc:
+                raise WindowError(exc.code, exc.detail) from exc
+            except OSError as exc:
+                raise WindowError("plugin-file", str(exc)) from exc
+        return {"path": str(target)}
+
+    def show_plugin(self, data: dict[str, Any]) -> dict[str, Any]:
+        """Only the file that MAI made last; the page names no path."""
+        made = conversation.last_made(Installation.load(self.home))
+        if made is None or not Path(made["path"]).is_file():
+            raise WindowError("plugin-gone")
+        desktop.show_file(Path(made["path"]))
+        return {}
+
+    def _rules(self, files: list[Path], language: str) -> dict[str, Any]:
+        """The last of these files as the page shows and changes it, read together with the ones before it."""
         loaded = load_rules(files)
         told = rules_page.TEXT[language]["guidance"]
         everything = rules_page.described(loaded, language)
@@ -124,19 +166,12 @@ class Window:
             mine.append({"id": block.id, "title": block.title, "problem": problem,
                          "effect": "" if problem else effects.get((block.id.lower(), block.enforced), ""),
                          "form": rules_file.from_text(block.text), "text": block.text})
-        shared = rules_page.described(load_rules(files[:2]), language)
-        known = {rule_id.lower() for rule_id, _, _ in shared} | {rule["id"].lower() for rule in mine}
+        known = {rule["id"].lower() for rule in mine}
         return {
-            "id": project_id, "path": str(root.resolve()), "platforms": hooked_platforms(root),
-            "verified": methodology_context(installation, project_id).text is not None,
-            "always": rules_page.builtin_items(language, load_settings(self.home)["summary"],
-                                               list(info.get("protected_paths") or []),
-                                               load_builtin_off(self.home, project_id)),
             "rules": mine,
             "unreadable": unreadable, "locked": locked,
             "loose": [problem for (name, start), problem in loaded.outcomes.items()
                       if problem and name == str(path) and start not in starts],
-            "shared": [[title, effect] for _, title, effect in shared],
             "more": [[title, effect] for rule_id, title, effect in everything if rule_id.lower() not in known],
             "other_problems": [p for p in loaded.problems if not p.startswith(str(path))],
             "next_id": rules_file.next_id(known | {rule_id.lower() for rule_id, _, _ in everything}),
@@ -144,20 +179,46 @@ class Window:
             "limit": rules_page.TEXT[language]["limit"],
         }
 
+    def project(self, data: dict[str, Any]) -> dict[str, Any]:
+        if data.get("project") == ALL:
+            return self.everywhere(data)
+        installation, project_id, info, root = self._project(data.get("project"))
+        language = self._language(data.get("language"))
+        files = rule_files(installation, root)
+        value = self._rules(files, language)
+        shared = rules_page.described(load_rules(files[:2]), language)
+        known = {rule_id.lower() for rule_id, _, _ in shared} | {rule["id"].lower() for rule in value["rules"]}
+        everything = rules_page.described(load_rules(files), language)
+        return {
+            **value,
+            "id": project_id, "path": str(root.resolve()), "platforms": hooked_platforms(root),
+            "verified": methodology_context(installation, project_id).text is not None,
+            "always": rules_page.builtin_items(language, load_settings(self.home)["summary"],
+                                               list(info.get("protected_paths") or []),
+                                               load_builtin_off(self.home, project_id), load_settings(self.home)["ending"]),
+            "shared": [[title, effect] for _, title, effect in shared],
+            "more": [[title, effect] for rule_id, title, effect in everything if rule_id.lower() not in known],
+        }
+
     # -- changing
     def _change_rules(self, data: dict[str, Any], rule: str | None) -> dict[str, Any]:
         with self._lock:
-            installation, project_id, _, root = self._project(data.get("project"))
-            *others, path = rule_files(installation, root)
+            if data.get("project") == ALL:
+                installation, reserved = Installation.load(self.home), self._reserved()
+                (*others, path), kept = conversation.rule_files(installation), self.home / "rules-history"
+            else:
+                installation, project_id, _, root = self._project(data.get("project"))
+                *others, path = rule_files(installation, root)
+                reserved, kept = frozenset(), installation.project_dir(project_id) / "rules-history"
             text, raw = self._read(path)
             if hashlib.sha256(raw).hexdigest() != data.get("revision"):
                 raise WindowError("changed")
             index = data.get("index")
             if index is not None and type(index) is not int:
                 raise WindowError("changed")
-            new = rules_file.changed(text, others, index, rule)
+            new = rules_file.changed(text, others, index, rule, reserved)
             if raw:
-                self._keep(installation.project_dir(project_id) / "rules-history", raw)
+                self._keep(kept, raw)
             if b"\r\n" in raw:
                 new = new.replace("\n", "\r\n")
             if raw.startswith(b"\xef\xbb\xbf"):
@@ -175,11 +236,11 @@ class Window:
         return self.project(data)
 
     @staticmethod
-    def _keep(folder: Path, raw: bytes) -> None:
+    def _keep(folder: Path, raw: bytes, name: str = "Project-Rules", ending: str = "md") -> None:
         folder.mkdir(parents=True, exist_ok=True)
         stamp = f"{time.strftime('%Y%m%d-%H%M%S')}-{time.time_ns() % 10**9:09d}"
-        (folder / f"Project-Rules-{stamp}.md").write_bytes(raw)
-        for old in sorted(folder.glob("Project-Rules-*.md"))[:-KEPT_COPIES]:
+        (folder / f"{name}-{stamp}.{ending}").write_bytes(raw)
+        for old in sorted(folder.glob(f"{name}-*.{ending}"))[:-KEPT_COPIES]:
             old.unlink(missing_ok=True)
 
     def save_rule(self, data: dict[str, Any]) -> dict[str, Any]:
@@ -205,6 +266,53 @@ class Window:
         if data.get("index") is None:
             raise WindowError("changed")
         return self._change_rules(data, None)
+
+    # -- the working method: PM-001 is shown, its digest is the user's to change
+    def _method_file(self) -> bytes:
+        try:
+            return own_digest_path(self.home).read_bytes()
+        except FileNotFoundError:
+            return b""
+        except OSError as exc:
+            raise WindowError("file", str(exc)) from exc
+
+    def method(self, data: dict[str, Any]) -> dict[str, Any]:
+        primary = _template(Installation.load(self.home), "PM-001-")
+        if primary is None:
+            raise WindowError("no-digest")
+        original, own = approved_digest(primary) or "", own_digest(self.home)
+        return {"original": original, "original_he": hebrew(primary, True),
+                "full": self._read(primary)[0], "full_he": hebrew(primary, False), "path": str(primary),
+                "own": {"text": own["text"], "date": own["date"],
+                        "old": bool(original) and own["base"] != _text_id(original)} if own else None,
+                "limit": DIGEST_LIMIT, "revision": hashlib.sha256(self._method_file()).hexdigest()}
+
+    def save_method(self, data: dict[str, Any]) -> dict[str, Any]:
+        """The user's own version of the digest; an empty "text" is refused, and None brings MAI's back."""
+        text = data.get("text")
+        if text is not None:
+            if not isinstance(text, str) or not text.strip():
+                raise WindowError("method-empty")
+            text = text.replace("\r\n", "\n").strip()
+            if len(text) > DIGEST_LIMIT:
+                raise WindowError("method-long", str(len(text) - DIGEST_LIMIT))
+        with self._lock:
+            now = self.method({})
+            if now["revision"] != data.get("revision"):
+                raise WindowError("changed")
+            if text in (now["original"], now["original_he"]):
+                text = None  # nothing of the user's own in it
+            raw = self._method_file()
+            try:
+                if raw:
+                    self._keep(self.home / "methodology-history", raw, "digest")
+                if text is None:
+                    own_digest_path(self.home).unlink(missing_ok=True)
+                else:
+                    save_own_digest(self.home, text, now["original"])
+            except OSError as exc:
+                raise WindowError("file", str(exc)) from exc
+        return self.method({})
 
     def choose_folder(self, data: dict[str, Any]) -> dict[str, Any]:
         if not self._choosing.acquire(blocking=False):
@@ -276,12 +384,15 @@ class Window:
     def save_settings(self, data: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
             values = load_settings(self.home)
-            for name, allowed in (("summary", SUMMARY_MODES), ("language", LANGUAGES)):
+            for name, allowed in (("summary", SUMMARY_MODES), ("ending", ENDINGS), ("language", LANGUAGES)):
                 if name in data:
                     if data[name] not in allowed:
                         raise WindowError("setting")
                     values[name] = data[name]
-            save_settings(self.home, values)
+            try:
+                save_settings(self.home, values)
+            except OSError as exc:
+                raise WindowError("settings-file", str(exc)) from exc
         return values
 
 
@@ -307,6 +418,8 @@ class WindowServer(ThreadingHTTPServer):
             "delete-rule": window.delete_rule, "choose-folder": window.choose_folder,
             "add-project": window.add_project, "remove-project": window.remove_project,
             "settings": window.save_settings, "builtin": window.builtin,
+            "method": window.method, "save-method": window.save_method,
+            "make-plugin": window.make_plugin, "show-plugin": window.show_plugin,
         }
 
     def enter(self, once: object) -> str | None:

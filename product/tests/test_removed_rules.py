@@ -174,11 +174,11 @@ class RemovedRules(Fixture):
     def test_summary(self) -> None:
         self.off("summary")
         text = self.start()
-        self.assertNotIn("MAI conversation summary (user setting", text)
-        self.assertIn("conversation summary: do not offer or save one unless the user asks", text)
+        self.assertNotIn("MAI end of a conversation (user setting", text)
+        self.assertIn("end of a conversation: do not offer or write feedback or a summary unless the user asks", text)
         self.assertNotIn("summary", json.dumps(self.hook("UserPromptSubmit", prompt="thanks, bye")).lower())
         self.off()
-        self.assertIn("MAI conversation summary (user setting", self.start())
+        self.assertIn("MAI end of a conversation (user setting", self.start())
         self.assertIn("summary", json.dumps(self.hook("UserPromptSubmit", prompt="thanks, bye")).lower())
 
 

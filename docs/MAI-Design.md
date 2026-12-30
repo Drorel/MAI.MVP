@@ -1,4 +1,4 @@
-Describes: MAI v0.5.2
+Describes: MAI v0.6.0
 
 # MAI — Design
 
@@ -13,6 +13,8 @@ This is the one current design document of MAI (Methodology And I). It describes
 | 0.3 | 0.5.0 | 2026-12-24 | The help panel of the MAI window and one help text for the panel and the guides (window help design v0.1, approved). The installed methodology folder has no `&` in its name, so the assistant can read every file in it (section 8). Codex and Antigravity: what was tested live (section 12). |
 | 0.4 | 0.5.1 | 2026-12-25 | An approval comes back when Claude Code reports that it did not run the call (sections 3 and 5). Two methodology files about MAI's own project are not installed (section 4). |
 | 0.5 | 0.5.2 | 2026-12-25 | Removal from one, several or all projects in one run (section 10). An override of a `deny` rule comes back, and a change needs no checkpoint, when Claude Code reports that it did not run the call (sections 3 and 5). |
+| 0.6 | 0.6.0 | 2026-12-29 | Ordinary Claude conversations through a plugin file (new section 15, conversation plugin design v0.2, approved). The window changes the rules for all projects (section 10). |
+| 0.7 | 0.6.0 | 2026-12-30 | At the end of a conversation the user chooses feedback, a summary or both (sections 9 and 15). The window shows PM-001 and lets the user keep an own version of its digest (sections 4 and 10) (D-OWN-98). |
 
 **Consolidates:** General Design v0.1 and v0.3, Claude Platform Amendment v0.2 and Window Amendment v0.1 (all approved), and the working designs of the rule interface, conversation summary, localization, assessments, v0.3.2, v0.3.3 and the Antigravity adapter (v0.4.0). The approved originals are unchanged and are kept in the project's development records. What the product must do: [MAI-Requirements.md](MAI-Requirements.md).
 
@@ -58,6 +60,7 @@ The app adds text for the assistant, refuses an action, or sends the reply back
 | Settings | `mai/settings.py` | Language, summary, removed built-in rules |
 | List of rules | `mai/rules_page.py` | What MAI enforces in a project, in plain words |
 | Window | `mai/window/` | Local window for projects, rules and settings, with a help panel |
+| Ordinary conversations | `mai/conversation/` | Makes the plugin file, and holds the code that runs in Claude's cloud (section 15) |
 | Help text | `mai/help/` | `answers.json`, the one source of the help panel and of the guides' shared answers; its check |
 | Setup | `setup/` | Guided installation and removal for the package |
 | Help | `help/` (top folder) | User guide, and a check that only reads |
@@ -113,10 +116,12 @@ At session start MAI verifies binding, manifest and every document. If anything 
 - where the methodology is, and that PM-001 must be read in full;
 - what MAI enforces, which approval words exist, and which built-in rules the user removed;
 - the exact checkpoint command;
-- a short digest of PM-001, only when the installed PM-001 has the SHA-256 that the digest was approved for;
+- a short digest of PM-001: the user's own version when there is one, else the approved digest, only when the installed PM-001 has the SHA-256 that it was approved for;
 - continuity: an unverified earlier change, the last conversation summary, the user's rules, and up to five recent checkpoints.
 
 MAI keeps this text under 10,000 characters, the limit of Claude Code. Old checkpoints are dropped first. For each rule the assistant gets its full text and where MAI checks it, and the rules of `rules.json` in words. If the rules do not fit, the text says so and names the rule files to read.
+
+**The user's own digest** (v0.6.0). The user may change the digest in the window. The change is kept as `methodology-digest.md` in MAI's folder: the date, the SHA-256 of the original that it started from, and the text. The approved digest and PM-001 stay as installed and verified. The assistant gets the user's text instead of the original, in the language the user wrote, with a note that it wins where it differs from PM-001. The limit is 4,500 characters, so that the text at the start of a conversation is not cut by MAI's own part. The user's rules come first: when they are long, the end of the digest is cut, as with the original. The text then names the file, for the assistant to read. When MAI's original changes later, the window says so. A damaged file counts as none. What MAI enforces does not follow from this text: only rules are enforced. This is the user's guidance for their own work, not a change of PM-001, which still goes through PM-000.
 
 **Reading PM-001.** MAI records which lines of PM-001 the assistant reads, with the Read tool or common shell commands (`cat`, `sed -n`, `head`, `tail`, `Get-Content`). Commands that count, search or pipe the file do not count as reading. The duty starts again after a new, cleared or compacted conversation.
 
@@ -186,7 +191,7 @@ All the overrides and approvals that a call needs are taken together, in one tra
 | `outgoing` | Push, merge, release and publish wait for approval | Yes |
 | `methodology` | PM-001 is read before the first change | Yes |
 | `checkpoint` | A turn that changed files records how the change was checked | Yes |
-| `summary` | A conversation summary is offered at the end | Yes |
+| `summary` | At the end of a conversation, feedback, a summary or both are offered | Yes |
 
 The user removes or restores a rule for one project, in the window. The choice is in `builtin.json` in MAI's folder. The runtime, the window and the session text read the same file. An open conversation is told once about a change.
 
@@ -248,9 +253,15 @@ The apps' hook settings (`.claude/settings.json`, `.claude/settings.local.json`,
 - **Caught too often:** a read chained with another command (`cat .claude/settings.json && npm test`) or written to a file waits too, and so does a command that only reads a settings file through another program (`python -c`, an editor) or names `.codex/config.toml` as an argument.
 - A folder given to `--protect` covers every file in it for the file tools (v0.4.1); the shell check covers protected files only. When MAI itself fails, a shell command that names a protected folder is refused too.
 
-## 9. Summary, assessments and language
+## 9. End of a conversation, assessments and language
 
-**Summary.** The setting is `ask` (default), `always` or `never`. When a short message only ends the conversation ("done for today", "סיימנו להיום"), MAI tells the assistant, once in a conversation, to ask or to save. No hook runs when a conversation is simply left. The next conversation gets the last summary, up to 800 characters.
+**End of a conversation.** `summary` says when: `ask` (default), `always` or `never`. `ending` says what (v0.6.0): `both` (default), `feedback` or `summary`. When a short message only ends the conversation ("done for today", "סיימנו להיום"), MAI tells the assistant, once in a conversation, to ask or to write.
+
+- The **feedback** is a short form of the Type 1 assessment, in the reply itself: what worked well, avoidable effort of the user, where the assistant did not follow the method or the rules, and, only with evidence, one thing the user could do differently. It is the assistant's own view of its work, it is not saved, and it changes no rule. With `both`, its main lesson goes into the summary in one line.
+- The **summary** is saved for the next conversation.
+- In a formal closure the Type 1 assessment is the feedback, so only the summary is asked about.
+
+The words are in `core/ending.py`, for the computer and for the plugin. No hook runs when a conversation is simply left. The next conversation gets the last summary, up to 800 characters.
 
 **Type 1.** The user starts formal closure with a line of its own: `Close chat`, `Close session`, `Final closure`, `סגור שיחה` or `סגירה סופית`. The assistant writes a Type 1 assessment from the installed template and saves it with `mai_cli.py type1 <file>`. It must hold exactly one decision, `Recommended: Yes` or `Recommended: No`, on a Type 2 assessment.
 
@@ -265,7 +276,11 @@ The package holds the setup files, the product, `Methodology/` and Windows' embe
 ```text
 %LOCALAPPDATA%\MAI\                 (another folder with MAI_HOME)
   installation.json                 identity, version, secret for approvals
-  settings.json                     language and summary
+  settings.json                     language, end of a conversation
+  methodology-digest.md             the user's own digest, when there is one
+  methodology-history\              the last 20 versions of it
+  conversation-plugin.json          the last plugin file: number, date, digest, path
+  rules-history\                    the last 20 versions of the rules for all projects
   Project-Rules.md, rules.json      the user's rules for all projects (optional)
   app\                              the installed program
   python\<version>-<digest>\        MAI's own Python
@@ -282,7 +297,7 @@ In a project MAI writes only `.claude/settings.local.json`, `.codex/hooks.json` 
 
 **Sub-folder notice.** Claude Code on Windows loads a project's hooks only when the conversation opens in exactly the project folder. While at least one project uses MAI with Claude, MAI keeps one more hook in the user's own Claude settings. It says that MAI is not active when a conversation opens in a folder inside a project. Everywhere else it is silent. Antigravity behaves the same and gets the same notice from one entry, `mai-outside`, in the user's `~/.gemini/config/hooks.json`. Codex has no such notice.
 
-**Window.** A page in the user's default browser (v0.4.1), served by a local process that ends shortly after the window closes. The address is on `127.0.0.1`, on a random port. It opens with a key that works once and is exchanged for a second key that only the page holds; every request for data or a change needs that key, the exact host name and the page's own origin. The empty page itself needs only the host name. A rule is saved only if the loader that enforcement uses reads it back as entered and every other rule stays as it was. The last 20 versions of the file are kept. If the file changed in the meantime, nothing is overwritten. Rules for all projects are shown, not edited.
+**Window.** A page in the user's default browser (v0.4.1), served by a local process that ends shortly after the window closes. The address is on `127.0.0.1`, on a random port. It opens with a key that works once and is exchanged for a second key that only the page holds; every request for data or a change needs that key, the exact host name and the page's own origin. The empty page itself needs only the host name. A rule is saved only if the loader that enforcement uses reads it back as entered and every other rule stays as it was. The last 20 versions of the file are kept. If the file changed in the meantime, nothing is overwritten. The rules for all projects have a screen of their own (v0.6.0), with the same form and checks; there a rule ID that any project already uses is refused, because it would switch that project's rule off. Rules in the `rules.json` of all projects are shown there, not edited. The **Methodology** screen (v0.6.0) shows the digest and the whole PM-001, in the Hebrew window as MAI's Hebrew translations (`mai/digests/he/`, only when they belong to the installed PM-001) with a button for the English source. Only the digest can be edited; the page draws the text as text, never as HTML.
 
 The browser is the one the user chose in Windows for web addresses. MAI takes only the program's path from its registered command line, and only an existing `.exe` with a full path; it never runs the rest of that line. It does not check that the program is a browser: whoever can change the user's choice of browser decides what starts. A Chromium browser that supports it (Chrome, Edge, Brave, Vivaldi and the like) gets a window of its own (`--app`); any other, such as Firefox, a normal tab. When none is found or it does not start: Python's own choice of browser, which on Windows asks Windows to open the address as usual, and Edge only if that fails.
 
@@ -333,6 +348,7 @@ Further limits:
 - A subagent shares the record of its conversation.
 - A `turn` rule also counts changes that the user or another conversation made in the same folder.
 - The assistant reads the text of a changed rule only in a new conversation, although MAI checks it at once.
+- Ordinary Claude conversations: the limits are in section 15.
 - The package is not digitally signed, so Windows may warn about it. ARM64 Windows has not been checked.
 
 ## 13. Traceability
@@ -375,8 +391,12 @@ Test modules are in `product/tests/`, except `help/tests/test_help.py`. A test n
 | MM-UR-25 | 10 | `cli.py` | `test_v032`, `test_antigravity` |
 | MM-UR-26 | 10 | `installation.py`, `setup/mai_setup.py`, `window/desktop.py` | `test_v033` |
 | MM-UR-35 | 10 | `setup/mai_setup.py`, `cli.py` | `test_v052`, `test_setup` |
+| MM-UR-36 | 10, 15 | `conversation/__init__.py`, `window/server.py`, `window/page.html` | `test_conversation`, `test_window` |
+| MM-UR-37 | 15 | `conversation/hook.py` | `test_conversation`; in Claude's cloud **Gap** (the Owner's test card) |
+| MM-UR-38 | 15 | `conversation/hook.py` | `test_conversation` |
+| MM-UR-39 | 4, 10 | `assembly.py`, `window/server.py`, `window/page.html` | `test_window` |
 | MM-UR-27 | 10 | `setup/`, `tools/build_setup.py` | `test_setup`; **Gap** for the two `.cmd` files and the build |
-| MM-UR-28 | 9 | `settings.py`, `core/runtime.py` | `test_rules`, `test_window` |
+| MM-UR-28 | 9, 15 | `settings.py`, `core/ending.py`, `core/runtime.py`, `conversation/hook.py` | `test_rules`, `test_window`, `test_conversation` |
 | MM-UR-29 | 6 | `rules_page.py` | `test_rules_page`, `test_setup` |
 | MM-UR-30 | 11 | `installation.py`, `cli.py` | `test_project_record` |
 | MM-UR-31 | 2 | `help/`, `tools/build_help.py` | `test_help` |
@@ -431,3 +451,54 @@ python -I tools\make_guides.py                        # the guides from their la
 - `build_setup.py` downloads the pinned Python from python.org and compares it with the pinned and the published SHA-256.
 - Both tools read the documents from the same commit. They stop when this document, the requirements or the public README names another MAI version, or when the third-party notices name another Python or SHA-256 than the build uses.
 - To run MAI from the source: `python -I product\mai_cli.py install --platform claude-code --project <folder>`.
+
+## 15. Ordinary Claude conversations
+
+A conversation in the Claude app that was not opened in a folder runs in Claude's cloud, where MAI on this computer has no part. There MAI works as a Claude plugin with two hooks (v0.6.0). The two trials behind this design, and the ways that were not chosen, are in the conversation plugin design v0.2 in the project's development records.
+
+```text
+MAI window                         Claude
+digest + rules for all projects -> MAI-Conversations-<n>.zip -> uploaded by the user
+                                   user's message -> `message` hook: the text, or what fits
+                                   reply          -> `reply` hook: sent back once
+```
+
+**The file.** `mai/conversation/__init__.py` makes it, in the user's Downloads folder; a file that is there is never replaced. The window then opens that folder with the file marked, and names the file beside the button. Windows opens a folder window behind the MAI window, because MAI's server has no window of its own; `desktop.show_file` therefore puts the new folder window in front (the Owner's test of 2026-12-30). It holds:
+
+| In the zip | What |
+|---|---|
+| `.claude-plugin/plugin.json` | Name `mai-conversations`, shown as "MAI - my rules"; version `1.0.<n>` |
+| `hooks/hooks.json` | `UserPromptSubmit` and `Stop`. The start hook is not used: in the trials its text did not reach the first reply |
+| `scripts/run.sh` | Starts Python 3.11 or later; without one it ends silently |
+| `scripts/mai_conversation.py` | The hook (`mai/conversation/hook.py`) |
+| `scripts/for-the-assistant.md` | MAI's introduction, the rules and the digest: the user's own version or the approved one |
+| `scripts/Rules.md` | The rules, as the hook loads them |
+| `scripts/made.json` | The line for the first reply, in Hebrew and English, the user's choices for the end of a conversation, and the rules' titles |
+| `scripts/mai/core/` | `rules.py`, `ending.py` and `contracts`, byte for byte the installed program's |
+
+- Only the rules for all projects go in, and of them only guidance, reply rules and reminders. Rules on files, actions and `turn` are left out, and the window says so at each rule.
+- Nothing about the computer is in the file: no path, name, installation ID or key.
+- Claude passes on at most 10,000 characters from a hook. The text for the assistant may therefore have up to 9,500. When it is longer, no file is made, and the window says by how much; nothing is cut silently.
+- `<n>` rises with every file. MAI keeps the number, the date and a digest of the content in `conversation-plugin.json`. The window compares that digest with what a new file would hold now, so it also says "changed" after an update of MAI that changes the file.
+
+**With a message.** The first message of a conversation, and every twentieth after it, brings the whole text, because Claude shortens long conversations. A reminder rule comes with a message that fits it: its first 1,500 characters, with a note when there is more, or only its name beside the whole text. A note about a broken rule that does not fit into 10,000 characters waits for the next message. PM-001 itself is not given; the digest is.
+
+**With a reply.** The reply rules are checked by the same code as on the computer. A reply that breaks a `correct` rule is sent back once. The request says that the user already sees the reply, and asks only for what is missing. The addition is then checked. A rule that is still broken, a rule against certain words that the addition breaks, and every broken `warn` rule, is told to the assistant with the next message, for the user: a Claude page does not promise that a hook's own notice is shown there.
+
+**The sign.** The first reply has the line "MAI is active in this conversation. Rules no. <n>, <date>." When it is missing, it is asked for once. The assistant gets the line in Hebrew and in English and chooses by the user's language. The hook does not choose: in the Owner's test of 2026-12-30 Hebrew questions were taken for English in Claude's cloud, probably because Claude adds text of its own to the message. The number and the date are the only way to see which file is installed in Claude.
+
+**The end of a conversation.** MAI carries nothing to the next conversation. When a line of the message is one of the end signals that MAI knows on the computer (`core/ending.py`), the assistant is told to offer, or to write, what the user chose (section 9): feedback, a summary that the user copies into the next conversation, or both. The note is conditional, because the line may be part of a longer text.
+
+**State.** One small file for each conversation, in the folder Claude gives to the plugin or in the temporary folder, holds counters and rule IDs, no text of the conversation. Files older than 30 days are removed.
+
+**Failure.** Any fault ends the hook silently, and the conversation goes on. The hook never refuses a message.
+
+**In Claude Code.** An uploaded plugin may load there too. Where the folder's `.claude/settings.local.json` or `settings.json` holds MAI's own hook, the plugin does nothing. The folder is the one the conversation is in now, or the project folder that Claude Code names.
+
+**Limits**
+
+- It needs an account that has Claude's unified conversation. The old chat ignores the plugin without a message.
+- "Replace" in Claude did not bring the new version in the trials (2026-12-29). The window tells the user to delete the plugin and then upload.
+- No approvals, no checkpoint, no saved assessments, no event record, and no summary that the next conversation gets.
+- Removing MAI from the computer does not remove the plugin from the Claude account.
+- It depends on a new feature of one supplier, which may change.

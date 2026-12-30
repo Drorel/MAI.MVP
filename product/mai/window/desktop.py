@@ -5,6 +5,8 @@ import ctypes
 import os
 import re
 import subprocess
+import threading
+import time
 import uuid
 import webbrowser
 from pathlib import Path
@@ -70,6 +72,62 @@ def choose_folder() -> str | None:
     except (OSError, subprocess.SubprocessError):
         return None
     return done.stdout.decode("utf-8") if done.returncode == 0 else None
+
+
+def downloads(home: Path) -> Path:
+    """The user's Downloads folder, also when it was moved; a trial or test home keeps its files inside."""
+    if os.environ.get("MAI_HOME"):
+        return home / "downloads"
+    if os.name == "nt":
+        found = ctypes.c_wchar_p()
+        folder = (ctypes.c_byte * 16).from_buffer_copy(uuid.UUID("374DE290-123F-4565-9164-39C4925E467B").bytes_le)
+        try:
+            if ctypes.windll.shell32.SHGetKnownFolderPath(folder, 0, None, ctypes.byref(found)) == 0 and found.value:
+                return Path(found.value)
+        finally:
+            ctypes.windll.ole32.CoTaskMemFree(found)
+    return Path.home() / "Downloads"
+
+
+def show_file(path: Path) -> None:
+    """The file, marked in its folder, in Windows' own file window, in front of the MAI window."""
+    if os.name == "nt":
+        before = set(_folder_windows())
+        subprocess.Popen(f'explorer.exe /select,"{path}"', close_fds=True)
+        threading.Thread(target=_bring_new_forward, args=(before,), daemon=True).start()
+
+
+def _user32() -> ctypes.WinDLL:
+    user, handle, number = ctypes.WinDLL("user32"), ctypes.c_void_p, ctypes.c_int
+    user.FindWindowExW.argtypes, user.FindWindowExW.restype = [handle, handle, ctypes.c_wchar_p, ctypes.c_wchar_p], handle
+    user.IsWindowVisible.argtypes = [handle]
+    user.SetWindowPos.argtypes = [handle, handle, number, number, number, number, ctypes.c_uint]
+    return user
+
+
+def _folder_windows() -> list[int]:
+    user, found, last = _user32(), [], None
+    while (last := user.FindWindowExW(None, last, "CabinetWClass", None)) and last not in found:
+        found.append(last)
+    return [window for window in found if user.IsWindowVisible(window)]
+
+
+def _bring_new_forward(before: set[int], seconds: float = 5) -> None:
+    """Windows opens a window behind the one the user works in when a program without a window asks for it.
+
+    Topmost and back again puts it in front, and does not take the keyboard from the user. When no new window
+    comes, Windows opened the folder as a tab of a window that was there: the one the user had in front last.
+    """
+    user, end = _user32(), time.monotonic() + seconds
+    while time.monotonic() < end:
+        if chosen := [window for window in _folder_windows() if window not in before]:
+            break
+        time.sleep(0.1)
+    else:
+        chosen = _folder_windows()[:1]
+    for window in chosen:
+        for place in (-1, -2):  # topmost, and an ordinary window again
+            user.SetWindowPos(window, place, 0, 0, 0, 0, 0x1 | 0x2 | 0x10)  # no size, no move, no activation
 
 
 def _edge() -> str | None:

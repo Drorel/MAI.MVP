@@ -41,11 +41,12 @@ TEXT = {
                            "back up to twice; if that does not help, you are told."),
         },
         "summary": {
-            "ask": ("Nothing gets lost between conversations",
-                    "When you finish, the assistant asks whether to save a short summary for the next one."),
-            "always": ("Nothing gets lost between conversations",
-                       "When you finish, the assistant saves a short summary for the next one."),
+            "ask": ("A conversation ends in order", "When you finish, the assistant asks whether to write {0}."),
+            "always": ("A conversation ends in order", "When you finish, the assistant writes {0}."),
         },
+        "ending": {"both": "feedback on the work by the method, and a short summary for the next conversation",
+                   "feedback": "feedback on the work by the method",
+                   "summary": "a short summary for the next conversation"},
         "protected": ("Protected files", "These change only after you write MAI approve write: {0}"),
         "reply:correct": "Checked in every reply. A reply that breaks it goes back to be corrected, up to twice.",
         "reply:warn": "Checked in every reply. You are told when it is broken.",
@@ -82,11 +83,11 @@ TEXT = {
                            "אם זה לא עזר, תקבל הודעה."),
         },
         "summary": {
-            "ask": ("שום דבר לא הולך לאיבוד בין שיחות",
-                    "כשאתה מסיים, העוזר שואל אם לשמור סיכום קצר לשיחה הבאה."),
-            "always": ("שום דבר לא הולך לאיבוד בין שיחות",
-                       "כשאתה מסיים, העוזר שומר סיכום קצר לשיחה הבאה."),
+            "ask": ("שיחה מסתיימת בצורה מסודרת", "כשאתה מסיים, העוזר שואל אם לכתוב {0}."),
+            "always": ("שיחה מסתיימת בצורה מסודרת", "כשאתה מסיים, העוזר כותב {0}."),
         },
+        "ending": {"both": "משוב מתודולוגי על השיחה וסיכום קצר לשיחה הבאה",
+                   "feedback": "משוב מתודולוגי על השיחה", "summary": "סיכום קצר לשיחה הבאה"},
         "protected": ("קבצים מוגנים", "משתנים רק אחרי שתכתוב MAI approve write: {0}"),
         "reply:correct": "נבדק בכל תשובה. תשובה שמפרה את הכלל חוזרת לתיקון, עד פעמיים.",
         "reply:warn": "נבדק בכל תשובה. אם הכלל הופר, תקבל הודעה.",
@@ -129,7 +130,7 @@ def _effect(rule: Any, text: dict[str, Any]) -> str:
 
 
 def builtin_items(language: str, summary: str, protected: list[str],
-                  off: frozenset[str] = frozenset()) -> list[dict[str, Any]]:
+                  off: frozenset[str] = frozenset(), ending: str = "both") -> list[dict[str, Any]]:
     """Every built-in rule with its ID; ``removed`` for the ones the user removed (O2).
 
     "mai-files" is fixed (O3); the files chosen with --protect are the user's own choice, not an
@@ -146,15 +147,15 @@ def builtin_items(language: str, summary: str, protected: list[str],
     shown = summary if summary in text["summary"] else "ask"
     if summary in text["summary"] or "summary" in off:
         title, body = text["summary"][shown]
-        items.append({"id": "summary", "title": title, "text": body, "fixed": False, "removable": True,
-                      "removed": "summary" in off})
+        items.append({"id": "summary", "title": title, "text": body.format(text["ending"][ending]), "fixed": False,
+                      "removable": True, "removed": "summary" in off})
     return items
 
 
 def builtin_rules(language: str, summary: str, protected: list[str],
-                  off: frozenset[str] = frozenset()) -> list[tuple[str, str]]:
+                  off: frozenset[str] = frozenset(), ending: str = "both") -> list[tuple[str, str]]:
     """(title, what it does) of the built-in rules in force."""
-    return [(i["title"], i["text"]) for i in builtin_items(language, summary, protected, off) if not i["removed"]]
+    return [(i["title"], i["text"]) for i in builtin_items(language, summary, protected, off, ending) if not i["removed"]]
 
 
 def described(rules: RuleSet, language: str) -> list[tuple[str, str, str]]:
@@ -169,11 +170,12 @@ def described(rules: RuleSet, language: str) -> list[tuple[str, str, str]]:
     return items
 
 
-def as_text(rules: RuleSet, summary: str, protected: list[str], off: frozenset[str] = frozenset()) -> str:
+def as_text(rules: RuleSet, summary: str, protected: list[str], off: frozenset[str] = frozenset(),
+            ending: str = "both") -> str:
     """The same list for the console, in English."""
     text = TEXT["en"]
     lines = [text["heading"] + ":"]
-    lines += [f"  - {title}. {body}" for title, body in builtin_rules("en", summary, protected, off)]
+    lines += [f"  - {title}. {body}" for title, body in builtin_rules("en", summary, protected, off, ending)]
     lines.append(text["yours"] + ":")
     lines += [f"  - {title}: {body}" for _, title, body in described(rules, "en")] or [f"  {text['none']}"]
     if rules.problems:

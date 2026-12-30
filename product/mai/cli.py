@@ -887,14 +887,17 @@ def _type2_record(installation, project_id: str, project_dir: Path, pending: lis
 
 
 def cmd_settings(args: argparse.Namespace) -> int:
-    from .settings import LANGUAGES, SUMMARY_MODES, load_settings, save_settings
+    from .settings import ENDINGS, LANGUAGES, SUMMARY_MODES, load_settings, save_settings
 
     home = mai_home()
     values = load_settings(home)
     options = {
-        "summary": (SUMMARY_MODES, "Conversation summary",
+        "summary": (SUMMARY_MODES, "Summary at the end of a conversation",
                     {"ask": "ask me at the end of each conversation",
-                     "always": "always summarize (yes)", "never": "never summarize (no)"}),
+                     "always": "always write (yes)", "never": "never write (no)"}),
+        "ending": (ENDINGS, "What the summary contains",
+                   {"both": "feedback on the work by the method, and a summary",
+                    "feedback": "feedback on the work by the method", "summary": "a summary"}),
         "language": (LANGUAGES, "Language of MAI's messages to you",
                      {"auto": "the language of my latest message (Hebrew or English)",
                       "he": "always Hebrew", "en": "always English"}),
@@ -928,7 +931,7 @@ def cmd_settings(args: argparse.Namespace) -> int:
     else:
         if args.name not in options or args.value not in options[args.name][0]:
             print("Usage: settings summary " + "|".join(SUMMARY_MODES)
-                  + "  or  settings language " + "|".join(LANGUAGES), file=sys.stderr)
+                  + "  or  settings ending " + "|".join(ENDINGS) + "  or  settings language " + "|".join(LANGUAGES), file=sys.stderr)
             return 2
         name = args.name
         values[name] = args.value

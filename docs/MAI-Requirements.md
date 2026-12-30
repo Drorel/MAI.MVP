@@ -1,8 +1,8 @@
-Describes: MAI v0.5.2
+Describes: MAI v0.6.0
 
 # MAI — Requirements
 
-**Status:** Approved by the Owner on 2026-12-24; MM-UR-34 (the help panel, v0.5.0) on 2026-12-25 (D-OWN-75).
+**Status:** Approved by the Owner on 2026-12-24; MM-UR-34 (the help panel, v0.5.0) on 2026-12-25 (D-OWN-75); MM-UR-36 to MM-UR-38 (ordinary Claude conversations, v0.6.0) on 2026-12-29 (D-OWN-96).
 
 This is the one current requirements document of MAI (Methodology And I). It is updated together with every change of the product. The package build stops when the first line does not name the version that is being built.
 
@@ -14,6 +14,8 @@ This is the one current requirements document of MAI (Methodology And I). It is 
 | 0.4 | 0.5.0 | 2026-12-24 | The help panel of the MAI window, with one help text for the panel and the guides. New requirement MM-UR-34, approved on 2026-12-25 (D-OWN-75). Section 7: live tests of Codex and Antigravity. |
 | 0.5 | 0.5.1 | 2026-12-25 | No requirement changed. Section 7: an approval whose command Claude Code did not run stays valid for the identical command (MEM-UR-20); the Claude Code version that MAI needs (MM-UR-05); which methodology files a project gets (MM-UR-12A). |
 | 0.6 | 0.5.2 | 2026-12-25 | New requirement MM-UR-35, removal from several projects (D-OWN-83; approved by D-OWN-90). Section 7: an override also comes back when Claude Code did not run the command (MEM-UR-10, MEM-UR-20), and such a change needs no checkpoint. |
+| 0.7 | 0.6.0 | 2026-12-29 | Ordinary Claude conversations: new requirements MM-UR-36 to MM-UR-38, and a sentence added to MM-UR-04, MM-UR-05 and MM-UR-21 (D-OWN-96). The window also changes the rules for all projects (MM-UR-23). |
+| 0.8 | 0.6.0 | 2026-12-30 | MM-UR-28 also lets the user choose feedback, a summary or both. New requirement MM-UR-39: the user reads PM-001 and may keep an own version of its digest. Both were asked for by the Owner after the second test of v0.6.0 (D-OWN-98); their wording was approved with the third test (D-OWN-99). |
 
 **Consolidates:** User Requirements v0.1 and v0.3, Claude Platform Amendment v0.2 and Window Amendment v0.1 (all approved), the working designs of v0.3.2 and v0.3.3, and the Antigravity adapter design of v0.4.0. The approved originals are unchanged and are kept in the project's development records. How the product meets these requirements: [MAI-Design.md](MAI-Design.md).
 
@@ -27,13 +29,14 @@ MAI is not a model, a chat or an agent. Guarding the assistant's actions, such a
 
 - One user and one installation on one Windows computer. Several projects can be registered; the conversation's folder decides which one applies.
 - Claude Code, Codex and Gemini through Antigravity CLI (`agy`) are active platforms (MM-UR-05, MM-UR-32). ChatGPT is frozen (MM-UR-05).
+- Ordinary conversations in the Claude app are supported with fewer functions, through a plugin file that the user uploads (MM-UR-36 to MM-UR-38).
 - Not in scope now: other operating systems, central management for an organization, user roles.
 
 ## 3. How to read the requirements
 
 - `MM-UR` are product requirements. `MEM-UR` are requirements of the enforcement part, called MEM (Methodology Enforcement Module).
 - The IDs are those of the approved documents. The wording is the current one after the amendments. The former stage name "MAI MONTH" is written "MAI".
-- **State** says how v0.5.2 stands:
+- **State** says how v0.6.0 stands:
   - **Met**: the product does this.
   - **Partly**, or an exception: section 7 says what is missing.
   - **Process**: people follow it; the software does not enforce it.
@@ -49,8 +52,8 @@ MAI is not a model, a chat or an agent. Guarding the assistant's actions, such a
 | MM-UR-01 | MAI shall materially improve the consistency, continuity and methodological quality of the user's work with an existing LLM. | Partly |
 | MM-UR-02 | The user shall continue working with their existing LLM. MAI shall not require a replacement model or a separate AI teammate. | Met |
 | MM-UR-03 | MAI shall normally operate behind the scenes. The user shall not need to understand the internal methodology, enforcement, state or evidence mechanisms. | Met |
-| MM-UR-04 | The user shall work in the supported platforms' native Windows applications, not in a conversation interface of MAI. | Met |
-| MM-UR-05 | MAI shall support Claude Code (command line, the desktop app's Code tab, IDE extensions) and Codex on Windows. ChatGPT remains a planned platform. Work on it is frozen until a supported native mechanism (MCP, hooks or equivalent) is demonstrated to give the control and automatic participation that the requirements need. It leaves the freeze only after: (1) a material platform change or a newly supported mechanism is identified; (2) a bounded feasibility check is approved; (3) the mechanism is shown to deliver context automatically, without repeated action by the user in each turn; and (4) the native validation is run again. Until then MAI shall not claim that ChatGPT is supported. | Met for Claude Code. Partly for Codex. **Frozen** for ChatGPT |
+| MM-UR-04 | The user shall work in the supported platforms' native Windows applications, not in a conversation interface of MAI. Ordinary conversations in the Claude app are also supported, as MM-UR-36 to MM-UR-38 define. | Met |
+| MM-UR-05 | MAI shall support Claude Code (command line, the desktop app's Code tab, IDE extensions) and Codex on Windows. ChatGPT remains a planned platform. Work on it is frozen until a supported native mechanism (MCP, hooks or equivalent) is demonstrated to give the control and automatic participation that the requirements need. It leaves the freeze only after: (1) a material platform change or a newly supported mechanism is identified; (2) a bounded feasibility check is approved; (3) the mechanism is shown to deliver context automatically, without repeated action by the user in each turn; and (4) the native validation is run again. Until then MAI shall not claim that ChatGPT is supported. Ordinary Claude conversations are supported with fewer functions (MM-UR-37). | Met for Claude Code. Partly for Codex. **Frozen** for ChatGPT |
 | MM-UR-05C | On Claude Code, Codex and Gemini (MM-UR-32), MAI shall: (a) deliver the verified methodology at session start and make sure the assistant reads PM-001 in full in each conversation; (b) enforce the user's methodology rules on the conversation itself: check the assistant's replies, recall rules on the user's messages, and guard actions; (c) guard protected external actions with an explicit user approval in the same turn; (d) enforce the completion checkpoint and formal closure (Type 1 assessment, Type 2 decision); (e) record hash-chained evidence; (f) report truthfully when it is inactive. | Partly |
 | MM-UR-05D | The user shall write rules in the PM-001 format, helped by an offline rule builder. User-wide rules apply to every project. Project rules apply to every conversation in that project, and the user is told so. | Met |
 | MM-UR-06 | Routine operation shall not add avoidable user effort or delay that the user can perceive. | Partly |
@@ -91,7 +94,7 @@ MAI is not a model, a chat or an agent. Guarding the assistant's actions, such a
 | ID | Requirement | State |
 |---|---|---|
 | MM-UR-20 | Failure of any MAI module shall stop the affected MAI activity, notify the user, and allow ordinary work with the LLM to continue. | Partly |
-| MM-UR-21 | MAI's internal working data and state shall be stored locally and shall not be sent beyond the LLM platform and explicitly approved actions. Governed documents that MAI produces, such as assessments, review briefs, transcripts, summaries and `SOURCES` artifacts, may be stored or transferred through the configured Project Store under its approved access, privacy, security and retention rules. | Met |
+| MM-UR-21 | MAI's internal working data and state shall be stored locally and shall not be sent beyond the LLM platform and explicitly approved actions. Governed documents that MAI produces, such as assessments, review briefs, transcripts, summaries and `SOURCES` artifacts, may be stored or transferred through the configured Project Store under its approved access, privacy, security and retention rules. Rules that the user chooses to put in a plugin file and upload are kept in the user's Claude account and run in Claude's cloud. | Met |
 | MM-UR-22 | Scope and design decisions shall support implementation and credible validation of the MAI MONTH stage within about one month. | Closed |
 
 ## 5. Enforcement requirements (MEM)
@@ -119,7 +122,7 @@ MAI is not a model, a chat or an agent. Guarding the assistant's actions, such a
 
 ## 6. Requirements that had no ID
 
-These requirements ask for nothing new: v0.5.2 already works this way, except where the state is Partly. They came from approved amendments or from versions v0.2 to v0.5.0 without an ID of their own. The Owner approved the IDs and the wording on 2026-12-24, up to MM-UR-33, and MM-UR-34 (v0.5.0) on 2026-12-25 (D-OWN-75).
+These requirements asked for nothing new when they were written: v0.5.2 already works this way, except where the state is Partly. They came from approved amendments or from versions v0.2 to v0.5.0 without an ID of their own. The Owner approved the IDs and the wording on 2026-12-24, up to MM-UR-33, and MM-UR-34 (v0.5.0) on 2026-12-25 (D-OWN-75). MM-UR-36 to MM-UR-38 are new; the Owner approved their wording before they were built (D-OWN-96).
 
 | ID | Requirement | Came in with | State |
 |---|---|---|---|
@@ -127,7 +130,7 @@ These requirements ask for nothing new: v0.5.2 already works this way, except wh
 | MM-UR-25 | When a Claude or Antigravity conversation opens in a folder inside a MAI project, where the app does not load the project's hooks, MAI shall tell the user that it is not active there. | v0.3.2, v0.4.0 (Antigravity) | Met |
 | MM-UR-26 | MAI shall install and run on a computer that has no Python. It shall bring its own and change nothing else on the computer for it. | v0.3.3 | Met |
 | MM-UR-27 | MAI shall be distributed as one package that a user can install, update and remove without a command line. | v0.2.2 | Met |
-| MM-UR-28 | The conversation summary shall be the user's choice: ask at the end of each conversation, always, or never. | v0.2 | Met |
+| MM-UR-28 | What the assistant writes at the end of a conversation shall be the user's choice: feedback on the work by the method, a conversation summary, or both; and whether it asks each time, always writes, or never does. | v0.2; the feedback v0.6.0 | Met |
 | MM-UR-29 | MAI shall show the user, briefly and in plain language, the rules that it enforces in a project. The list shall come from the rules that MAI really loads. | v0.2.2 | Met |
 | MM-UR-30 | A damaged project record shall not stop MAI in other projects or switch it off silently in its own. MAI shall repair the record and tell the user what may have been lost. | v0.3.1 | Met |
 | MM-UR-31 | MAI shall offer a help package with a user guide in Hebrew and English and a check that reads MAI's state and changes nothing. | v0.3.0 | Met |
@@ -143,8 +146,12 @@ These requirements ask for nothing new: v0.5.2 already works this way, except wh
 | MM-UR-33 | The MAI window shall open in the user's default browser: in a window of its own when that browser supports it, otherwise in a tab. It shall start only the existing program that Windows names as the default browser, and never the rest of the command line registered for it. | v0.4.1 | Met |
 | MM-UR-34 | The MAI window shall offer help on request: for each screen, steps that fit what is on it and short questions with answers, and "show me", which points at the control a step names. The help shall only explain: it changes nothing and sends nothing. The panel and the user guides shall take their shared answers from one text, in Hebrew and English. | v0.5.0 | Met |
 | MM-UR-35 | In one run of the removal file the user shall be able to remove MAI from one, several or all projects. MAI shall show the chosen projects and remove only after the user confirms, give the result for each project, go on when one fails, and end with the projects where it is still active. It shall not delete its own folder, which holds the user's summaries. | v0.5.2 | Met; approved (D-OWN-90) |
+| MM-UR-36 | The MAI window shall make one plugin file with the methodology digest and the user's rules for all projects. Before making it, the window shall tell the user that these rules leave the computer. It shall show how to upload the file, and shall tell the user when the rules have changed since the last file was made. | v0.6.0 | Partly |
+| MM-UR-37 | In an ordinary Claude conversation with the plugin, MAI shall give the assistant the digest and the user's rules, check each reply by the user's reply rules, and send a reply that breaks a rule back at most once, asking only for what is missing or must be corrected. A failure of MAI shall not stop the conversation. | v0.6.0 | Partly |
+| MM-UR-38 | In the first reply of an ordinary conversation MAI shall show that it is active and which set of rules it uses. | v0.6.0 | Partly |
+| MM-UR-39 | The MAI window shall show the user the methodology that the assistant works by: PM-001 and its digest. The user shall be able to change the digest that the assistant gets, and to bring back the original. The approved PM-001 shall stay as it is. | v0.6.0 | Met |
 
-## 7. Where v0.5.2 does not fully meet a requirement
+## 7. Where v0.6.0 does not fully meet a requirement
 
 | ID | What is missing |
 |---|---|
@@ -152,6 +159,11 @@ These requirements ask for nothing new: v0.5.2 already works this way, except wh
 | MM-UR-05 (Claude Code) | Needs Claude Code 2.1.89 or later. An older version may ignore the whole settings file that holds MAI's hooks, and then MAI does not run there. |
 | MM-UR-05 (Codex) | Tested live with the Codex command line on 2026-12-24 and by the Owner on 2026-12-25 (v0.5.0). The Codex desktop app was not tested with any release; only the first feasibility run (2026-08-11) used it. |
 | MM-UR-32 | Tested live with Antigravity CLI: headless, and in interactive mode by the Owner (v0.4.1, 2026-12-24). A hook cannot show the user a message: MAI's notices go to the assistant, which is told to pass them on. If MAI's hook cannot run at all, Antigravity goes on without MAI and shows nothing; only the assistant's line "MAI is active" at the start of a conversation is missing. Antigravity's IDE was not checked. |
+| MM-UR-36 | Rules for all projects about files and actions are not in the file, because they cannot work there; the window says so at each rule. The digest and the rules together may take about 9,500 characters, Claude's limit for a hook; when they are longer, the window says by how much and makes no file. MAI cannot see what is installed in Claude, only which file it made last. |
+| MM-UR-37 | The code was tested as Claude runs it, on this computer; in the Owner's test of 2026-12-30 the rules, the correction and the change of rules worked in Claude's cloud. The corrected version worked there too, in the web and in the phone app (the Owner's second test, 2026-12-30). The feedback at the end of a conversation and an own digest have not yet run there. Claude's cloud may add text to the message that the hook gets, so a reminder rule may also react to that text. It works only in an account that has Claude's unified conversation; the old chat ignores the plugin and says nothing. A reply that is still wrong after one correction stays, and the assistant is told to say so in its next reply. |
+| MM-UR-38 | The line is asked for with the first message and, when it is missing, once more after the reply. If the assistant still leaves it out, nothing else shows that MAI is active. |
+| MM-UR-28 | The feedback is the assistant's own view of its work, so it may miss or soften its own faults. MAI does not check it. A Type 2 assessment is the independent one. |
+| MM-UR-39 | MAI does not check that the assistant follows the digest, the original or the user's: only rules are checked. The user's version may have up to 4,500 characters. With long rules its end is cut from the text at the start of a conversation, and the assistant is told to read the file. In ordinary conversations it applies after the user makes a new file and uploads it. |
 | MM-UR-05C | The assistant is sent back a limited number of times, and then the work goes on and the user is told. MAI cannot force the assistant to read PM-001. For (f), see MM-UR-20. |
 | MM-UR-06 | The delay has not been measured. MAI starts one short process for each hook event, and the first reply in a conversation is slower because the assistant reads PM-001. |
 | MM-UR-09, MEM-UR-06 | Claude and Antigravity do not load a project's hooks in a conversation opened in a folder inside the project. MAI does not work there; it tells the user so (MM-UR-25), on Claude and Antigravity, not on Codex. |
@@ -183,6 +195,7 @@ Everywhere else the wording is meant to say what the approved documents say. The
 |---|---|---|---|
 | Section 2 | One active project context at a time | Several registered projects; the conversation's folder decides | The product works this way |
 | MM-UR-18 | The user sees conversation summaries | Only if the user chose them | The summary became the user's choice (MM-UR-28) |
+| MM-UR-15 | The methodology changes only through the update process | Same text. The user may keep an own digest beside it (MM-UR-39) | An own digest is the user's guidance for their own work; PM-001, its approved digest and the baseline do not change |
 | MEM-UR-03 | MAI protocols only | Also the user's own rules, through MM-UR-05D | The approved platform amendment added user rules, but did not change this text |
 | MEM-UR-11 | No general control for disabling MEM | Same text. Read as: no single switch. Four built-in rules can be removed one by one in a project | MM-UR-24 |
 | MM-UR-22 | A limit of about one month | Closed | That stage has ended |
@@ -194,7 +207,7 @@ Everywhere else the wording is meant to say what the approved documents say. The
 MAI is acceptable when a user can:
 
 1. install MAI once and get the short explanation;
-2. keep working in the native Claude Code, Codex and Antigravity CLI (Gemini) applications (ChatGPT is frozen);
+2. keep working in the native Claude Code, Codex and Antigravity CLI (Gemini) applications, and in ordinary Claude conversations with fewer functions (ChatGPT is frozen);
 3. begin work without a configuration interview;
 4. experience quiet, methodology-guided behaviour and continuity across the demonstrated conversation boundary;
 5. receive the applicable visible outputs and approval requests;

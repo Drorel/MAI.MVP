@@ -48,6 +48,13 @@ ul.rows b { display: block; overflow-wrap: anywhere; }
 [dir=rtl] ul.rows b { text-align: right; }
 ul.rows .actions { display: flex; gap: 4px; flex: none; }
 ul.rows .wrong { color: var(--bad); }
+ul.rows .line { display: block; }
+ol.steps { margin: 0; padding-inline-start: 24px; } ol.steps li { margin-bottom: 8px; }
+.text { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; overflow-wrap: anywhere; }
+.text p, .text ul { margin: 0 0 10px; } .text h3 { font-size: 16px; margin: 18px 0 6px; } .text pre { white-space: pre-wrap; margin: 0 0 10px; font: 13px/1.5 Consolas, monospace; }
+.text table { border-collapse: collapse; margin: 0 0 12px; font-size: 14px; } .text td { border: 1px solid var(--line); padding: 4px 8px; vertical-align: top; }
+.below { margin-top: 14px; }
+.long { max-height: 60vh; overflow-y: auto; margin-top: 10px; }
 .empty { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 18px; }
 .empty p { margin: 0 0 12px; }
 .note { border-radius: 8px; padding: 11px 16px; margin: 16px 0 0; }
@@ -64,6 +71,11 @@ label, .label { display: block; font-weight: 600; margin-bottom: 4px; }
 label .hint, .label .hint { font-weight: 400; }
 input[type=text], select, textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); }
 textarea { resize: vertical; min-height: 64px; }
+textarea.tall { min-height: 60vh; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { font-weight: 600; margin-bottom: 4px; padding: 0; }
+label.radio { font-weight: 400; padding: 4px 0; margin: 0; cursor: pointer; }
+label.radio input { accent-color: var(--accent); margin-inline-end: 6px; }
 textarea.code { min-height: 300px; font: 14px/1.5 Consolas, monospace; }
 .box { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 16px; }
 .checks label { display: flex; gap: 9px; align-items: baseline; font-weight: 400; margin: 0; padding: 4px 0; }
@@ -112,7 +124,7 @@ he: {
   builtinOn: (t) => `הכלל "${t}" הוחזר. פתח שיחה חדשה כדי שהשינוי יחול.`, shared: "כללים שחלים על כל הפרויקטים", edit: "עריכה", del: "מחיקה", notActive: "לא פעיל: MAI לא הצליח לקרוא את הכלל.",
   otherProblems: "יש כללים בקבצים אחרים ש-MAI לא הצליח לקרוא:", unverified: "המתודולוגיה המותקנת לא עברה אימות. הרץ שוב את Install-MAI.cmd.",
   worksIn: "פעיל ב:", remove: "הסרת MAI מהפרויקט", cancel: "ביטול", save: "שמירה", saved: "הכלל נשמר ופעיל מעכשיו. כדי שהעוזר יקרא אותו, פתח שיחה חדשה.", savedTold: "הכלל נשמר. MAI לא בודק אותו; כדי שהעוזר יקבל אותו, פתח שיחה חדשה.",
-  retry: "לנסות שוב", more: "כללים נוספים של הפרויקט, מקובץ ‎.mai/rules.json", unreadable: "MAI לא מצליח לקרוא את קובץ הכללים של הפרויקט, ולכן הכללים שבו לא פעילים. פתח אותו בפנקס הרשימות ושמור אותו שוב בקידוד UTF-8.",
+  retry: "לנסות שוב", moreRules: "כללים נוספים של הפרויקט, מקובץ ‎.mai/rules.json", unreadable: "MAI לא מצליח לקרוא את קובץ הכללים של הפרויקט, ולכן הכללים שבו לא פעילים. פתח אותו בפנקס הרשימות ושמור אותו שוב בקידוד UTF-8.",
   changedKept: "קובץ הכללים השתנה בינתיים, ולכן הכלל עוד לא נשמר. מה שכתבת עדיין כאן. לחץ שוב על שמירה כדי לשמור אותו.",
   changedRule: "הכלל הזה עצמו השתנה בינתיים בקובץ, ולכן עוד לא נשמר. מה שכתבת עדיין כאן. לחיצה נוספת על שמירה תחליף את הנוסח שבקובץ.",
   changedGone: "קובץ הכללים השתנה בינתיים, והכלל הזה כבר לא נמצא בו כמו שהיה. מה שכתבת עדיין כאן, ושמירה תוסיף אותו ככלל חדש.",
@@ -129,14 +141,35 @@ he: {
   start: {"claude-code": "ב-Claude: פתח את השיחה בדיוק בתיקייה הזו. בתיקייה שבתוכה Claude לא מפעיל את MAI.",
     codex: "ב-Codex צריך אישור חד-פעמי: פתח שיחה בתיקייה הזו, כתוב \u2066/hooks\u2069 ואשר את ארבע הפעולות של MAI. עד אז MAI לא פועל שם. אחרי עדכון של MAI ייתכן ש-Codex יבקש שוב.",
     antigravity: "ב-Gemini (Antigravity): פתח את השיחה בדיוק בתיקייה הזו ואשר שאתה סומך עליה. העוזר אומר בתשובה הראשונה ש-MAI פעיל; אם הוא לא אומר, MAI לא פועל שם, ו-Antigravity לא מראה על כך הודעה."},
+  moreAll: "כללים נוספים לכל הפרויקטים, מקובץ ‎rules.json", savedAll: "הכלל נשמר ופעיל בפרויקטים. כדי שהעוזר יקרא אותו, פתח שיחה חדשה. בשיחות רגילות הוא יחול אחרי שתיצור קובץ חדש ותעלה אותו.", savedToldAll: "הכלל נשמר. MAI לא בודק אותו; כדי שהעוזר יקבל אותו, פתח שיחה חדשה. בשיחות רגילות הוא יחול אחרי שתיצור קובץ חדש ותעלה אותו.",
+  delBodyAll: "MAI יפסיק לאכוף אותו מיד בכל הפרויקטים. בשיחות רגילות הוא יישאר עד שתחליף את התוסף ב-Claude.", deletedAll: "הכלל נמחק. שיחה שכבר פתוחה תמשיך להכיר את הנוסח שלו, ושיחות רגילות ימשיכו לפיו עד שתחליף את התוסף ב-Claude.",
+  unreadableAll: "MAI לא מצליח לקרוא את קובץ הכללים לכל הפרויקטים, ולכן הכללים שבו לא פעילים. פתח אותו בפנקס הרשימות ושמור אותו שוב בקידוד UTF-8.", lockedAll: "אין גישה לקובץ הכללים לכל הפרויקטים. אולי הוא פתוח בתוכנה אחרת. סגור אותה ונסה שוב.",
+  everywhere: "שיחות רגילות", everywhereTitle: "כללים לכל הפרויקטים ולשיחות רגילות", everywhereIntro: "הכללים כאן חלים בכל הפרויקטים שלך. אפשר גם לקחת אותם לשיחות רגילות באפליקציה של Claude, בלי פרויקט ובלי תיקייה.",
+  everywhereNone: "עדיין אין לך כללים לכל הפרויקטים. גם בלי כללים אפשר ליצור קובץ: העוזר יקבל את שיטת העבודה של MAI.", everywhereChange: "שינוי הכללים האלה",
+  inProjects: "בפרויקטים: ", inChat: "בשיחה רגילה: ", chat: {correct: "תשובה שמפרה את הכלל חוזרת לתיקון פעם אחת.", warn: "אם תשובה הפרה את הכלל, העוזר יגיד לך בתשובה הבאה.", remind: "העוזר מקבל תזכורת לכלל כשההודעה שלך עוסקת בזה.", told: "העוזר מקבל את הכלל. MAI לא בודק אותו.", no: "לא חל. הכלל עוסק בקבצים או בפעולות."},
+  plugin: "הקובץ לשיחות רגילות", pluginLeaves: "הכללים האלה יוצאים מהמחשב שלך: הם נשמרים בחשבון Claude שלך ופועלים בענן של Claude. אל תכתוב בהם מידע סודי.",
+  pluginMake: "יצירת קובץ לשיחות רגילות", pluginAgain: "יצירת קובץ חדש", pluginShow: "הצגת הקובץ בתיקייה", pluginNever: "עוד לא יצרת קובץ.",
+  pluginLast: (n, d) => `הקובץ האחרון: כללים מספר ${n}, ${d}.`, pluginOld: "הכללים, המתודולוגיה, ההגדרות או MAI עצמו השתנו מאז. כדי שהשינוי יחול בשיחות רגילות, צור קובץ חדש והחלף את התוסף.", pluginSame: "שום דבר בו לא השתנה מאז. MAI לא רואה מה מותקן ב-Claude: המספר והתאריך בתשובה הראשונה בכל שיחה מראים זאת.",
+  pluginLong: n => `הכללים ארוכים מדי לשיחה רגילה, בערך ב-${n} תווים. קצר כלל, מחק אחד, או קצר את התקציר שלך במסך ״מתודולוגיה״.`, pluginNoDigest: "המתודולוגיה המותקנת לא עברה אימות. הרץ שוב את Install-MAI.cmd.",
+  pluginSaved: f => `הקובץ \u2066${f}\u2069 נשמר בתיקיית ההורדות.`, pluginOpens: `התיקייה נפתחת עכשיו, והקובץ מסומן בה. העלה אותו ל-Claude לפי השלבים שלמטה.`,
+  pluginHow: "איך מעלים ל-Claude", pluginSteps: ["באפליקציה של Claude, פתח \u2066Customize\u2069 ואז \u2066Plugins\u2069.", "אם \u2066MAI - my rules\u2069 כבר ברשימה, מחק אותו קודם. הכפתור \u2066Replace\u2069 של Claude לא מחליף את הכללים.", "לחץ \u2066Add\u2069, אחר כך \u2066Upload plugin\u2069, ובחר את הקובץ. אל תחלץ אותו.", "פתח שיחה חדשה. בתשובה הראשונה תופיע השורה ״MAI פעיל בשיחה הזו״, עם מספר הכללים והתאריך. אם היא לא מופיעה, MAI לא פועל שם."],
   newRule: "כלל חדש", editRule: "עריכת כלל", example: "להתחיל מדוגמה", blank: "כלל ריק", title: "שם הכלל", titleHint: "כך הוא יופיע ברשימה",
   required: "מה העוזר צריך לעשות", does: "מה MAI עושה", words: "מילים או ביטויים, מופרדים בפסיק", regex: "תבנית (regex)", toRegex: "לכתוב כתבנית", toWords: "לכתוב כמילים",
   reply: "התשובה מפרה את הכלל כשמופיע בה", replyHint: "ריק = כל תשובה", unless: "אלא אם מופיע בה גם", prompt: "ההודעה שלך מכילה", requires: "הקובץ שחייב להתעדכן", requiresHint: "ביחס לתיקיית הפרויקט, למשל Status.md",
   intents: "אילו פעולות", paths: "אילו קבצים", pathsHint: "תיקייה, למשל Approved , או סוג קובץ בכל התיקיות, למשל \u2066**/*.md\u2069 . מופרדים בפסיק. בשם שיש בו פסיק, כתוב ? במקום הפסיק", commands: "פקודות שמכילות", commandsHint: "כמילה שלמה: deploy לא ימצא deployment", failure: "מה העוזר מקבל כשהכלל מופר", failureHint: "ריק = הטקסט של ״מה העוזר צריך לעשות״",
   more: "עוד פרטים", id: "מזהה הכלל", trigger: "מתי הכלל חל", evidence: "איך רואים שהכלל קוים", asText: "הכלל הזה כולל דברים שהטופס לא מציג, ולכן עורכים אותו כטקסט.",
+  method: "מתודולוגיה", methodIntro: "MAI נותן לעוזר תקציר של שיטת העבודה בתחילת כל שיחה. בפרויקט העוזר נדרש לקרוא גם את המסמך המלא, PM-001.",
+  digest: "התקציר שהעוזר מקבל", digestOriginal: "זה התקציר המקורי של MAI.", digestRead: "כאן מוצג תרגום לעברית; העוזר מקבל את המקור באנגלית.", digestOwn: d => `זו הגרסה שלך, מ-${d}. העוזר מקבל אותה במקום התקציר המקורי.`,
+  digestOld: "MAI עודכן, והתקציר המקורי השתנה מאז שכתבת את הגרסה שלך. כדי לראות אותו, החזר את התקציר המקורי. הגרסה שלך תישמר בתיקייה של MAI.", digestNone: "אין תקציר מקורי שמתאים ל-PM-001 המותקן. הרץ שוב את Install-MAI.cmd.",
+  digestEdit: "עריכת התקציר", digestBack: "החזרת התקציר המקורי", digestBackTitle: "להחזיר את התקציר המקורי?", digestBackBody: "העוזר יקבל שוב את התקציר של MAI. עותק של הגרסה שלך נשמר בתיקייה של MAI.", digestBackYes: "החזרה",
+  digestHint: "אפשר לכתוב בעברית או באנגלית. במקום שבו הגרסה שלך שונה מ-PM-001, העוזר הולך לפי הגרסה שלך. MAI לא משנה את הכללים שהוא אוכף לפי הטקסט הזה.", digestCount: (n, max) => `${n} מתוך ${max} תווים`,
+  digestSaved: "הגרסה שלך נשמרה. היא חלה בשיחות חדשות בפרויקטים. לשיחות רגילות צור קובץ חדש במסך ״שיחות רגילות״.", digestRestored: "התקציר המקורי חזר. הוא חל בשיחות חדשות בפרויקטים. לשיחות רגילות צור קובץ חדש במסך ״שיחות רגילות״.",
+  digestChanged: "התקציר השתנה בינתיים בחלון אחר, ולכן לא נשמר כלום. הטקסט שלך עדיין כאן; שמירה נוספת תחליף את מה שנשמר שם.",
+  full: "המסמך המלא, PM-001", fullNote: "לקריאה בלבד: זה המסמך המאושר ש-MAI מאמת. את מה שחשוב לך לשנות, כתוב בתקציר.", inEnglish: "הצגת המקור באנגלית", inHebrew: "הצגת התרגום לעברית",
+  ending: "תוכן סיכום", endings: {both: "משוב מתודולוגי וסיכום", feedback: "משוב מתודולוגי על השיחה", summary: "סיכום השיחה"},
   inWords: "כלומר: ", language: "השפה של MAI", summary: "סיכום בסוף שיחה", version: "גרסה",
-  languages: {auto: "לפי השפה שבה אני כותב", he: "עברית", en: "English"}, summaries: {ask: "לשאול אותי בסוף כל שיחה", always: "לסכם תמיד", never: "לא לסכם"},
-  settingsAll: "ההגדרות חלות על כל הפרויקטים.", closed: "MAI נסגר", closedBody: "כדי לפתוח אותו שוב, לחץ על האייקון של MAI בשולחן העבודה או בתפריט התחל.",
+  languages: {auto: "לפי השפה שבה אני כותב", he: "עברית", en: "English"}, summaries: {ask: "לשאול אותי בסוף כל שיחה", always: "לכתוב תמיד בלי לשאול", never: "לא לכתוב"},
+  settingsAll: "ההגדרות חלות על כל הפרויקטים. בשיחות רגילות, הבחירה לסוף השיחה חלה אחרי שתיצור קובץ חדש ותעלה אותו.", closed: "MAI נסגר", closedBody: "כדי לפתוח אותו שוב, לחץ על האייקון של MAI בשולחן העבודה או בתפריט התחל.",
   actions: [["", [["", "רק להגיד לעוזר. MAI לא בודק"]]],
     ["בדיקת התשובות של העוזר", [["reply:correct", "להחזיר לתיקון תשובה שמפרה את הכלל"], ["reply:warn", "להודיע לי כשתשובה מפרה את הכלל"]]],
     ["בדיקה כשהעוזר משנה קבצים", [["turn:correct", "לדרוש שקובץ מסוים יתעדכן גם הוא"], ["turn:warn", "להודיע לי אם קובץ מסוים לא עודכן"]]],
@@ -148,7 +181,7 @@ he: {
     "turn:correct": f => `כשהעוזר משנה קבצים ולא מעדכן את ${f}, MAI מחזיר אותו לעדכן, עד פעמיים.`, "turn:warn": f => `כשהעוזר משנה קבצים ולא מעדכן את ${f}, תקבל הודעה.`,
     "prompt:remind": w => `כשמופיע בהודעה שלך ${w}, העוזר מקבל תזכורת לכלל.`, deny: "פעולה שמתאימה לכל מה שמילאת תיחסם.", warn: "פעולה שמתאימה לכל מה שמילאת תתבצע, ותקבל הודעה.", approve: "פעולה שמתאימה לכל מה שמילאת תחכה לשורת אישור ממך.",
     files: "הכלל חל על כלי הקבצים של העוזר, ולא על שינוי שהעוזר עושה בפקודה. כך משתנים בדרך כלל קובצי Word ו-Excel, ולכן כדאי לשמור עותק של מסמך חשוב."},
-  errors: {path: "נתיב לא יכול להכיל את החלקים . או .. . כתוב את התיקייה עצמה, למשל Approved.", id: "מזהה הכלל: אותיות באנגלית, ספרות ומקף, מתחיל באות. למשל MY-001.", title: "חסר שם לכלל.", required: "חסר מה העוזר צריך לעשות.", "reply-match": "מלא לפחות אחד: מה מפר את הכלל, או מה מראה שהוא קוים.", "prompt-match": "מלא אילו מילים בהודעה שלך מעלות את הכלל.", requires: "חסר הקובץ שחייב להתעדכן.", "action-match": "בחר לפחות פעולה, קובץ או פקודה.", "paths-intents": "קבצים מתאימים רק לפעולות על קבצים. בטל את הפעולות האחרות, או מחק את רשימת הקבצים.", "commands-files": "פקודה לא מתאימה יחד עם קבצים או עם פעולות על קבצים: כלל כזה לא יתפוס כלום. צור שני כללים נפרדים.", "mai-path": "MAI מותקן בתיקייה שיש רווחים בשם שלה, והאפליקציה לא תוכל להפעיל אותו משם.", pattern: "התבנית אינה תקינה.", action: "בחר מה MAI עושה.", "id-taken": "המזהה הזה כבר בשימוש. בחר מזהה אחר.", "not-read": "MAI לא יכול לקרוא את הכלל כך. הכלל לא נשמר.", "not-kept": "חלק ממה שכתבת לא יישמר נכון. נסה בלי סימנים מיוחדים בתחילת השדה או בסופו.", others: "השינוי היה פוגע בכלל אחר, ולכן לא נשמר.", "one-rule": "הטקסט חייב להכיל כלל אחד בדיוק, שמתחיל בשורה ## מזהה — שם.", changed: "קובץ הכללים השתנה בינתיים, ולכן שום דבר לא נשמר. הרשימה עודכנה. נסה שוב.", file: "אין גישה לקובץ הכללים. שום דבר לא נשמר.", folder: "התיקייה לא נמצאה. בחר תיקייה קיימת.", "folder-too-wide": "התיקייה הזו רחבה מדי. בחר את התיקייה של הפרויקט עצמו.", platform: "בחר לפחות אפליקציה אחת.", "app-settings": "קובץ ההגדרות של האפליקציה בפרויקט הזה פגום או חסום. תקן אותו ונסה שוב.", choosing: "חלון הבחירה כבר פתוח.", "no-folder-window": "חלון הבחירה לא נפתח. כתוב את הנתיב של התיקייה.", "no-project": "MAI כבר לא פעיל בפרויקט הזה.", "fixed-rule": "את הכלל הזה אי אפשר להסיר.", "not-installed": "ההתקנה של MAI פגומה. הרץ שוב את Install-MAI.cmd.", unexpected: "משהו השתבש. הפעולה לא הושלמה."},
+  errors: {path: "נתיב לא יכול להכיל את החלקים . או .. . כתוב את התיקייה עצמה, למשל Approved.", id: "מזהה הכלל: אותיות באנגלית, ספרות ומקף, מתחיל באות. למשל MY-001.", title: "חסר שם לכלל.", required: "חסר מה העוזר צריך לעשות.", "reply-match": "מלא לפחות אחד: מה מפר את הכלל, או מה מראה שהוא קוים.", "prompt-match": "מלא אילו מילים בהודעה שלך מעלות את הכלל.", requires: "חסר הקובץ שחייב להתעדכן.", "action-match": "בחר לפחות פעולה, קובץ או פקודה.", "paths-intents": "קבצים מתאימים רק לפעולות על קבצים. בטל את הפעולות האחרות, או מחק את רשימת הקבצים.", "commands-files": "פקודה לא מתאימה יחד עם קבצים או עם פעולות על קבצים: כלל כזה לא יתפוס כלום. צור שני כללים נפרדים.", "mai-path": "MAI מותקן בתיקייה שיש רווחים בשם שלה, והאפליקציה לא תוכל להפעיל אותו משם.", pattern: "התבנית אינה תקינה.", action: "בחר מה MAI עושה.", "id-taken": "המזהה הזה כבר בשימוש. בחר מזהה אחר.", "not-read": "MAI לא יכול לקרוא את הכלל כך. הכלל לא נשמר.", "not-kept": "חלק ממה שכתבת לא יישמר נכון. נסה בלי סימנים מיוחדים בתחילת השדה או בסופו.", others: "השינוי היה פוגע בכלל אחר, ולכן לא נשמר.", "one-rule": "הטקסט חייב להכיל כלל אחד בדיוק, שמתחיל בשורה ## מזהה — שם.", changed: "קובץ הכללים השתנה בינתיים, ולכן שום דבר לא נשמר. הרשימה עודכנה. נסה שוב.", file: "אין גישה לקובץ הכללים. שום דבר לא נשמר.", "settings-file": "אין גישה לקובץ ההגדרות. ההגדרה לא נשמרה.", folder: "התיקייה לא נמצאה. בחר תיקייה קיימת.", "folder-too-wide": "התיקייה הזו רחבה מדי. בחר את התיקייה של הפרויקט עצמו.", platform: "בחר לפחות אפליקציה אחת.", "app-settings": "קובץ ההגדרות של האפליקציה בפרויקט הזה פגום או חסום. תקן אותו ונסה שוב.", choosing: "חלון הבחירה כבר פתוח.", "no-folder-window": "חלון הבחירה לא נפתח. כתוב את הנתיב של התיקייה.", "no-project": "MAI כבר לא פעיל בפרויקט הזה.", "too-long": "הכללים ארוכים מדי לשיחה רגילה. קצר כלל או מחק אחד.", "method-empty": "התקציר ריק. כתוב אותו, או החזר את התקציר המקורי.", "method-long": "התקציר ארוך מדי. קצר אותו ונסה שוב.", "no-digest": "המתודולוגיה המותקנת לא עברה אימות. הרץ שוב את Install-MAI.cmd.", "plugin-file": "לא הצלחתי לשמור את הקובץ בתיקיית ההורדות.", "plugin-gone": "הקובץ כבר לא נמצא שם. צור קובץ חדש.", "fixed-rule": "את הכלל הזה אי אפשר להסיר.", "not-installed": "ההתקנה של MAI פגומה. הרץ שוב את Install-MAI.cmd.", unexpected: "משהו השתבש. הפעולה לא הושלמה."},
   examples: [
     {title: "כל תשובה מסתיימת בצעד הבא", required: "לסיים כל תשובה בשורה שמתחילה במילים: הצעד הבא.", action: "reply:correct", unless: "הצעד הבא"},
     {title: "לא אומרים ״בוצע״ בלי להראות בדיקה", required: "כשאתה אומר שמשהו הושלם, הראה באותה תשובה מה בדקת ומה הייתה התוצאה. אם לא בדקת, אמור זאת.", action: "reply:correct", reply: "הושלם, הושלמה, בוצע, תוקן, תוקנה, done, completed, fixed", unless: "בדקתי, נבדק, בדיקה, הרצתי, תוצאה, תוצאות, checked, tested, result, results"},
@@ -167,7 +200,7 @@ en: {
   builtinOn: (t) => `"${t}" was restored. Open a new conversation for the change to apply.`, shared: "Rules for all projects", edit: "Edit", del: "Delete", notActive: "Not active: MAI could not read this rule.",
   otherProblems: "Rules in other files that MAI could not read:", unverified: "The installed methodology did not pass its check. Run Install-MAI.cmd again.",
   worksIn: "Active in:", remove: "Remove MAI from this project", cancel: "Cancel", save: "Save", saved: "The rule is saved and active from now on. Open a new conversation so that the assistant reads it.", savedTold: "The rule is saved. MAI does not check it; open a new conversation so that the assistant gets it.",
-  retry: "Try again", more: "More rules of this project, from its file .mai/rules.json", unreadable: "MAI cannot read the project's rules file, so the rules in it are not active. Open it in Notepad and save it again with the encoding UTF-8.",
+  retry: "Try again", moreRules: "More rules of this project, from its file .mai/rules.json", unreadable: "MAI cannot read the project's rules file, so the rules in it are not active. Open it in Notepad and save it again with the encoding UTF-8.",
   changedKept: "The rules file changed in the meantime, so the rule is not saved yet. What you wrote is still here. Press Save again to save it.",
   changedRule: "This rule itself changed in the file in the meantime, so it is not saved yet. What you wrote is still here. Pressing Save again replaces the version in the file.",
   changedGone: "The rules file changed in the meantime, and this rule is no longer in it as it was. What you wrote is still here; Save adds it as a new rule.",
@@ -184,14 +217,35 @@ en: {
   start: {"claude-code": "In Claude: open the conversation in exactly this folder. In a folder inside it, Claude does not run MAI.",
     codex: "Codex needs your approval once: open a conversation in this folder, write /hooks and approve MAI's four hooks. MAI does not work there until you do. After an update of MAI, Codex may ask again.",
     antigravity: "In Gemini (Antigravity): open the conversation in exactly this folder and trust it when asked. The assistant says in its first reply that MAI is active; if it does not, MAI is not running there, and Antigravity shows no message about it."},
+  moreAll: "More rules for all projects, from the file rules.json", savedAll: "The rule is saved and active in projects. Open a new conversation so that the assistant reads it. In ordinary conversations it applies after you make a new file and upload it.", savedToldAll: "The rule is saved. MAI does not check it; open a new conversation so that the assistant gets it. In ordinary conversations it applies after you make a new file and upload it.",
+  delBodyAll: "MAI stops enforcing it at once in all projects. In ordinary conversations it stays until you replace the plugin in Claude.", deletedAll: "The rule is deleted. A conversation that is already open still knows its text, and ordinary conversations follow it until you replace the plugin in Claude.",
+  unreadableAll: "MAI cannot read the rules file for all projects, so the rules in it are not active. Open it in Notepad and save it again with the encoding UTF-8.", lockedAll: "The rules file for all projects cannot be opened. Another program may be using it. Close that program and try again.",
+  everywhere: "Ordinary conversations", everywhereTitle: "Rules for all projects and ordinary conversations", everywhereIntro: "The rules here apply in all your projects. You can also take them to ordinary conversations in the Claude app, without a project or a folder.",
+  everywhereNone: "You have no rules for all projects yet. You can make a file without rules too: the assistant then gets MAI's working method.", everywhereChange: "Change these rules",
+  inProjects: "In projects: ", inChat: "In an ordinary conversation: ", chat: {correct: "A reply that breaks the rule goes back once to be corrected.", warn: "If a reply broke the rule, the assistant tells you in its next reply.", remind: "The assistant is reminded of the rule when your message is about this.", told: "The assistant is told this rule. MAI does not check it.", no: "Does not apply. The rule is about files or actions."},
+  plugin: "The file for ordinary conversations", pluginLeaves: "These rules leave your computer: they are kept in your Claude account and run in Claude's cloud. Do not write confidential information in them.",
+  pluginMake: "Make the file for ordinary conversations", pluginAgain: "Make a new file", pluginShow: "Show the file in its folder", pluginNever: "You have not made a file yet.",
+  pluginLast: (n, d) => `The last file: rules no. ${n}, ${d}.`, pluginOld: "The rules, the methodology, the settings or MAI itself changed since then. For the change to apply in ordinary conversations, make a new file and replace the plugin.", pluginSame: "Nothing in it changed since then. MAI cannot see what is installed in Claude: the number and date in the first reply of each conversation show it.",
+  pluginLong: n => `The rules are too long for an ordinary conversation, by about ${n} characters. Shorten a rule, delete one, or shorten your own digest on the Methodology screen.`, pluginNoDigest: "The installed methodology did not pass its check. Run Install-MAI.cmd again.",
+  pluginSaved: f => `The file ${f} was saved in your Downloads folder.`, pluginOpens: `The folder opens now, with the file marked. Upload it to Claude by the steps below.`,
+  pluginHow: "How to upload it to Claude", pluginSteps: ["In the Claude app, open Customize, then Plugins.", "If MAI - my rules is already in the list, delete it first. Claude's Replace button does not replace the rules.", "Press Add, then Upload plugin, and choose the file. Do not extract it.", "Open a new conversation. The first reply has the line “MAI is active in this conversation”, with the number and date of the rules. If it is missing, MAI is not running there."],
   newRule: "New rule", editRule: "Edit rule", example: "Start from an example", blank: "Blank rule", title: "Name of the rule", titleHint: "as it appears in the list",
   required: "What the assistant must do", does: "What MAI does", words: "words or phrases, separated by commas", regex: "pattern (regex)", toRegex: "Write as a pattern", toWords: "Write as words",
   reply: "A reply breaks the rule when it contains", replyHint: "empty = every reply", unless: "unless it also contains", prompt: "Your message contains", requires: "The file that must be updated", requiresHint: "relative to the project folder, for example Status.md",
   intents: "Which actions", paths: "Which files", pathsHint: "a folder, for example Approved , or a file type in all folders, for example **/*.md , separated by commas. In a name that has a comma, write ? instead of it", commands: "Commands that contain", commandsHint: "as a whole word: deploy does not find deployment", failure: "What the assistant is told when the rule is broken", failureHint: "empty = the text of “What the assistant must do”",
   more: "More details", id: "Rule ID", trigger: "When the rule applies", evidence: "How you can see it was followed", asText: "This rule has parts the form does not show, so it is edited as text.",
+  method: "Methodology", methodIntro: "MAI gives the assistant a digest of the working method at the start of every conversation. In a project the assistant must also read the full document, PM-001.",
+  digest: "The digest the assistant gets", digestOriginal: "This is MAI's original digest.", digestRead: "", digestOwn: d => `This is your version, from ${d}. The assistant gets it instead of the original digest.`,
+  digestOld: "MAI was updated, and the original digest changed since you wrote your version. To see it, bring the original back. Your version is kept in MAI's folder.", digestNone: "There is no original digest for the installed PM-001. Run Install-MAI.cmd again.",
+  digestEdit: "Edit the digest", digestBack: "Bring back the original", digestBackTitle: "Bring back the original digest?", digestBackBody: "The assistant gets MAI's digest again. A copy of your version is kept in MAI's folder.", digestBackYes: "Bring back",
+  digestHint: "You can write in Hebrew or English. Where your version differs from PM-001, the assistant follows yours. The rules that MAI enforces do not change with this text.", digestCount: (n, max) => `${n} of ${max} characters`,
+  digestSaved: "Your version was saved. It applies in new conversations in your projects. For ordinary conversations, make a new file on the “Ordinary conversations” screen.", digestRestored: "The original digest is back. It applies in new conversations in your projects. For ordinary conversations, make a new file on the “Ordinary conversations” screen.",
+  digestChanged: "The digest changed meanwhile in another window, so nothing was saved. Your text is still here; saving again replaces what was saved there.",
+  full: "The full document, PM-001", fullNote: "For reading only: this is the approved document that MAI verifies. Write what you want to change in the digest.", inEnglish: "Show the English source", inHebrew: "Show the Hebrew translation",
+  ending: "What the summary contains", endings: {both: "Feedback on the work by the method, and a summary", feedback: "Feedback on the work by the method", summary: "A summary of the conversation"},
   inWords: "In short: ", language: "MAI's language", summary: "Summary at the end of a conversation", version: "Version",
-  languages: {auto: "The language I write in", he: "עברית", en: "English"}, summaries: {ask: "Ask me at the end of each conversation", always: "Always summarize", never: "Never summarize"},
-  settingsAll: "The settings apply to all projects.", closed: "MAI is closed", closedBody: "To open it again, use the MAI icon on the desktop or in the Start menu.",
+  languages: {auto: "The language I write in", he: "עברית", en: "English"}, summaries: {ask: "Ask me at the end of each conversation", always: "Always write, without asking", never: "Do not write"},
+  settingsAll: "The settings apply to all projects. In ordinary conversations, the choice for the end of a conversation applies after you make a new file and upload it.", closed: "MAI is closed", closedBody: "To open it again, use the MAI icon on the desktop or in the Start menu.",
   actions: [["", [["", "Only tell the assistant. MAI does not check"]]],
     ["Check the assistant's replies", [["reply:correct", "Send back a reply that breaks the rule"], ["reply:warn", "Tell me when a reply breaks the rule"]]],
     ["Check when the assistant changes files", [["turn:correct", "Require a certain file to be updated too"], ["turn:warn", "Tell me when a certain file was not updated"]]],
@@ -203,7 +257,7 @@ en: {
     "turn:correct": f => `when the assistant changes files but not ${f}, MAI sends it back to update it, up to twice.`, "turn:warn": f => `when the assistant changes files but not ${f}, you are told.`,
     "prompt:remind": w => `when your message contains ${w}, the assistant is reminded of the rule.`, deny: "an action that matches everything you filled in is blocked.", warn: "an action that matches everything you filled in runs, and you are told.", approve: "an action that matches everything you filled in waits for your approval line.",
     files: "The rule covers the assistant's file tools, not a change the assistant makes with a command. Word and Excel files are usually changed that way, so keep a copy of an important document."},
-  errors: {path: "A path cannot have . or .. as a part. Write the folder itself, for example Approved.", id: "Rule ID: English letters, digits and hyphens, starting with a letter. For example MY-001.", title: "The rule has no name.", required: "Fill in what the assistant must do.", "reply-match": "Fill in at least one: what breaks the rule, or what shows it was followed.", "prompt-match": "Fill in the words in your message that bring up the rule.", requires: "Fill in the file that must be updated.", "action-match": "Choose at least an action, a file or a command.", "paths-intents": "Files only go with file actions. Clear the other actions, or the list of files.", "commands-files": "A command does not go together with files or file actions: such a rule would never catch anything. Make two separate rules.", "mai-path": "MAI is installed in a folder with spaces in its name, and the app could not start it from there.", pattern: "The pattern is not valid.", action: "Choose what MAI does.", "id-taken": "This ID is already in use. Choose another one.", "not-read": "MAI cannot read the rule like this. It was not saved.", "not-kept": "Part of what you wrote would not be kept correctly. Try without special characters at the start or end of a field.", others: "The change would damage another rule, so it was not saved.", "one-rule": "The text must hold exactly one rule, starting with a line ## ID — name.", changed: "The rules file changed in the meantime, so nothing was saved. The list is updated. Try again.", file: "The rules file cannot be used. Nothing was saved.", folder: "The folder was not found. Choose an existing folder.", "folder-too-wide": "This folder is too wide. Choose the folder of the project itself.", platform: "Choose at least one app.", "app-settings": "The app's settings file in this project is damaged or locked. Fix it and try again.", choosing: "The folder window is already open.", "no-folder-window": "The folder window did not open. Type the folder's path.", "no-project": "MAI is no longer active in this project.", "fixed-rule": "This rule cannot be removed.", "not-installed": "The MAI installation is damaged. Run Install-MAI.cmd again.", unexpected: "Something went wrong. The action was not completed."},
+  errors: {path: "A path cannot have . or .. as a part. Write the folder itself, for example Approved.", id: "Rule ID: English letters, digits and hyphens, starting with a letter. For example MY-001.", title: "The rule has no name.", required: "Fill in what the assistant must do.", "reply-match": "Fill in at least one: what breaks the rule, or what shows it was followed.", "prompt-match": "Fill in the words in your message that bring up the rule.", requires: "Fill in the file that must be updated.", "action-match": "Choose at least an action, a file or a command.", "paths-intents": "Files only go with file actions. Clear the other actions, or the list of files.", "commands-files": "A command does not go together with files or file actions: such a rule would never catch anything. Make two separate rules.", "mai-path": "MAI is installed in a folder with spaces in its name, and the app could not start it from there.", pattern: "The pattern is not valid.", action: "Choose what MAI does.", "id-taken": "This ID is already in use. Choose another one.", "not-read": "MAI cannot read the rule like this. It was not saved.", "not-kept": "Part of what you wrote would not be kept correctly. Try without special characters at the start or end of a field.", others: "The change would damage another rule, so it was not saved.", "one-rule": "The text must hold exactly one rule, starting with a line ## ID — name.", changed: "The rules file changed in the meantime, so nothing was saved. The list is updated. Try again.", file: "The rules file cannot be used. Nothing was saved.", "settings-file": "The settings file cannot be used. The setting was not saved.", folder: "The folder was not found. Choose an existing folder.", "folder-too-wide": "This folder is too wide. Choose the folder of the project itself.", platform: "Choose at least one app.", "app-settings": "The app's settings file in this project is damaged or locked. Fix it and try again.", choosing: "The folder window is already open.", "no-folder-window": "The folder window did not open. Type the folder's path.", "no-project": "MAI is no longer active in this project.", "too-long": "The rules are too long for an ordinary conversation. Shorten a rule or delete one.", "method-empty": "The digest is empty. Write it, or bring back the original.", "method-long": "The digest is too long. Shorten it and try again.", "no-digest": "The installed methodology did not pass its check. Run Install-MAI.cmd again.", "plugin-file": "The file could not be saved in your Downloads folder.", "plugin-gone": "The file is no longer there. Make a new one.", "fixed-rule": "This rule cannot be removed.", "not-installed": "The MAI installation is damaged. Run Install-MAI.cmd again.", unexpected: "Something went wrong. The action was not completed."},
   examples: [
     {title: "Every reply ends with the next step", required: "End every reply with a line that starts with: Next step.", action: "reply:correct", unless: "next step"},
     {title: "No “done” without showing a check", required: "When you say something is done, show in the same reply what you checked and the result. If you did not check, say so.", action: "reply:correct", reply: "done, completed, finished, fixed", unless: "checked, tested, ran, result, results"},
@@ -215,8 +269,9 @@ en: {
 const APPS = {"claude-code": "Claude", "codex": "Codex", "antigravity": "Gemini (Antigravity)"};
 const USES = {reply: ["reply", "unless"], turn: ["requires"], prompt: ["prompt"], deny: ["intents", "paths", "commands"], warn: ["intents", "paths", "commands"], approve: ["intents", "paths", "commands"]};
 const kindOf = a => a.split(":")[0];
+const ALL = "all";  // the rules for all projects, in the place of a project (server.py)
 
-let key = sessionStorage.getItem("mai-key"), state = null, view = {name: "start"}, project = null, note = null, dirty = false, T = TEXT.he;
+let key = sessionStorage.getItem("mai-key"), state = null, view = {name: "start"}, project = null, method = null, note = null, dirty = false, T = TEXT.he;
 const app = document.getElementById("app");
 
 function el(tag, props = {}, ...children) {
@@ -246,7 +301,7 @@ async function call(name, data = {}) {
 }
 function problem(error) {
   if (error.code === "closed") return;
-  note = {bad: true, text: T.errors[error.code] || T.errors.unexpected, detail: ["not-read", "pattern", "app-settings", "mai-path", "file", "others", "unexpected"].includes(error.code) ? error.detail : ""};
+  note = {bad: true, text: T.errors[error.code] || T.errors.unexpected, detail: ["not-read", "pattern", "app-settings", "mai-path", "file", "others", "plugin-file", "unexpected"].includes(error.code) ? error.detail : ""};
 }
 const isClosed = error => error.code === "closed";
 let over = false;
@@ -292,22 +347,29 @@ async function go(next, keepNote) {
     document.documentElement.lang = state.language;
     document.documentElement.dir = state.language === "he" ? "rtl" : "ltr";
   } catch (error) { if (isClosed(error) || mine !== latest) return; problem(error); if (!state) { stuck(); return; } }
-  const known = state.projects.find(p => p.id === wanted) || state.projects[0];
+  const everywhere = {id: ALL, name: T.everywhereTitle};
+  const known = next.name === "everywhere" || wanted === ALL ? everywhere : state.projects.find(p => p.id === wanted) || state.projects[0];
   let found = null;
   if (known) {
     try { found = {...await call("project", {project: known.id}), name: known.name}; }
     catch (error) { if (isClosed(error) || mine !== latest) return; problem(error); note.text = `${known.name}: ${note.text}`; }
   }
+  if (next.name === "method") {
+    try { method = await call("method"); }
+    catch (error) { if (isClosed(error) || mine !== latest) return; method = null; problem(error); }
+  }
   if (mine !== latest) return;
   project = found;
   if (next.name === "rule" && project && project.id !== wanted) next = {name: "project"};
-  view = !project && ["project", "rule"].includes(next.name) ? {name: "add"} : next;
+  if (next.name === "project" && project && project.id === ALL) next = {name: "everywhere"};
+  if (!project && next.name === "everywhere" && state.projects.length) { const kept = note; await go({name: "project", project: state.projects[0].id}); note = kept; showNote(); return; }
+  view = !project && ["project", "rule", "everywhere"].includes(next.name) ? {name: "add"} : next;
   draw(); scrollTo(0, 0);
 }
 
 function draw() {
   if (over) return;
-  const pages = {project: drawProject, add: drawAdd, settings: drawSettings, rule: drawRule};
+  const pages = {project: drawProject, everywhere: drawEverywhere, add: drawAdd, method: drawMethod, settings: drawSettings, rule: drawRule};
   const current = (on) => on ? {"aria-current": "page"} : {};
   app.replaceChildren(el("div", {className: "shell"},
     el("nav", {},
@@ -315,6 +377,8 @@ function draw() {
       state.projects.length ? el("h2", {}, T.projects) : null,
       state.projects.map(p => el("button", {onclick: () => go({name: "project", project: p.id}), title: p.path, dir: "auto", ...current(project && p.id === project.id && ["project", "rule"].includes(view.name))}, p.name)),
       el("button", {className: "add", onclick: () => go({name: "add"}), ...current(view.name === "add")}, "+ " + T.add),
+      el("button", {"data-help": "everywhere", onclick: () => go({name: "everywhere"}), ...current(view.name === "everywhere" || (view.name === "rule" && project && project.id === ALL))}, T.everywhere),
+      el("button", {onclick: () => go({name: "method"}), ...current(view.name === "method")}, T.method),
       el("div", {className: "gap"}),
       el("button", {onclick: toggleHelp, "aria-expanded": String(helpOpen), "aria-controls": "help", title: "F1", "data-help": "help-button"}, T.help),
       el("button", {onclick: () => go({name: "settings"}), ...current(view.name === "settings")}, T.settings)),
@@ -324,13 +388,58 @@ function draw() {
 const drawNote = () => el("div", {id: "note", role: "status"}, note ? el("div", {className: "note " + (note.bad ? "bad" : "good")}, note.text, note.detail ? el("small", {dir: "ltr"}, note.detail) : null) : null);
 function showNote() { const old = document.getElementById("note"); if (old) { old.replaceWith(drawNote()); if (note) document.getElementById("note").scrollIntoView({block: "nearest"}); } }
 
+const row = (title, effect, actions, wrong) => el("li", {}, el("div", {}, el("b", {dir: "auto"}, title), [effect].flat().map(line => el("span", {className: wrong ? "wrong line" : "line"}, typed(line)))), actions || null);
+const rowActions = (rule, index) => el("div", {className: "actions"},
+  el("button", {className: "link", "aria-label": `${T.edit}: ${rule.title}`, onclick: () => go({name: "rule", index})}, T.edit),
+  el("button", {className: "link", "aria-label": `${T.del}: ${rule.title}`, onclick: () => deleteRule(rule, index)}, T.del));
+const addRule = () => el("button", {className: "main", "data-help": "add-rule", onclick: () => go({name: "rule", index: null})}, T.addRule);
+const textFor = key => T[project.id === ALL ? key + "All" : key];  // the same event, for all projects and ordinary conversations
+const rulesProblem = () => [mark("rules-unreadable"), el("div", {className: "note bad", "data-help": "rules-problem"}, textFor(project.locked ? "locked" : "unreadable"), el("small", {dir: "ltr"}, project.unreadable))];
+const problems = (text, list) => list.length ? el("div", {className: "note bad"}, text, list.map(p => el("small", {dir: "ltr"}, p))) : null;
+
+// The rules for all projects, and the file that takes them to ordinary Claude conversations.
+function drawEverywhere() {
+  const {plugin} = project, {made} = plugin;
+  const mine = project.rules.map((rule, index) => row(rule.title, rule.problem ? T.notActive : [T.inProjects + rule.effect, T.inChat + T.chat[rule.chat]], rowActions(rule, index), rule.problem));
+  const make = async event => {
+    event.target.disabled = true;
+    try {
+      const {path} = await call("make-plugin");
+      const saved = T.pluginSaved(path.split(/[\\/]/).pop());
+      try { await call("show-plugin"); note = {text: `${saved} ${T.pluginOpens}`}; }
+      catch (error) { problem(error); if (note) note.text = `${saved} ${note.text}`; }
+    } catch (error) { problem(error); }
+    await inBox();
+  };
+  const show = async () => { try { await call("show-plugin"); if (note && note.bad) { note = null; showNote(); } } catch (error) { problem(error); await inBox(); } };
+  // What the buttons of the box did is told beside them, not at the top of the page.
+  const inBox = async () => { if (note) note.box = true; await go({name: "everywhere"}, true); if (note && note.box) document.getElementById("note")?.scrollIntoView({block: "center"}); };
+  const blocked = plugin.problem || project.unreadable;
+  return [
+    el("h1", {}, T.everywhereTitle), el("p", {}, T.everywhereIntro), note && note.box ? null : drawNote(),
+    el("div", {className: "head"}, el("h2", {}, T.yours), mine.length ? addRule() : null),
+    project.unreadable ? rulesProblem()
+      : mine.length ? el("ul", {className: "rows", "data-help": "rules-list"}, mine) : [mark("no-rules"), el("div", {className: "empty"}, project.more.length ? null : el("p", {}, T.everywhereNone), addRule())],
+    problems(T.loose, project.loose), problems(T.otherProblems, project.other_problems),
+    project.more.length ? [el("div", {className: "head"}, el("h2", {}, T.moreAll)), el("ul", {className: "rows"}, project.more.map(([t, e]) => row(t, [T.inProjects + e, T.inChat + T.chat.no])))] : null,
+    el("div", {className: "head"}, el("h2", {}, T.plugin)),
+    el("div", {className: "box", "data-help": "plugin"},
+      el("div", {className: "says", "data-help": "plugin-leaves"}, T.pluginLeaves),
+      el("div", {}, made ? [el("b", {}, T.pluginLast(made.number, made.date)), " ", made.changed ? [mark("plugin-old"), T.pluginOld] : [mark("plugin-made"), T.pluginSame]].flat() : [mark("no-plugin"), T.pluginNever]),
+      made && made.there ? el("p", {className: "path", dir: "ltr"}, made.path) : null,
+      plugin.problem ? el("div", {className: "note bad"}, plugin.problem === "too-long" ? T.pluginLong(plugin.over) : T.pluginNoDigest) : null,
+      note && note.box ? drawNote() : null,
+      el("div", {className: "buttons"},
+        el("button", {className: made && made.there && !made.changed ? "" : "main", "data-help": "make-plugin", disabled: !!blocked, onclick: make}, made ? T.pluginAgain : T.pluginMake),
+        made && made.there ? el("button", {className: made.changed ? "" : "main", "data-help": "show-plugin", onclick: show}, T.pluginShow) : null)),
+    el("div", {className: "head"}, el("h2", {}, T.pluginHow)),
+    el("ol", {className: "steps", "data-help": "plugin-steps"}, T.pluginSteps.map(step => el("li", {}, step))),
+    el("p", {className: "limit"}, project.limit),
+  ].flat(2).filter(Boolean);
+}
+
 function drawProject() {
-  const row = (title, effect, actions, wrong) => el("li", {}, el("div", {}, el("b", {dir: "auto"}, title), el("span", {className: wrong ? "wrong" : ""}, typed(effect))), actions || null);
-  const mine = project.rules.map((rule, index) => row(rule.title, rule.problem ? T.notActive : rule.effect,
-    el("div", {className: "actions"},
-      el("button", {className: "link", "aria-label": `${T.edit}: ${rule.title}`, onclick: () => go({name: "rule", index})}, T.edit),
-      el("button", {className: "link", "aria-label": `${T.del}: ${rule.title}`, onclick: () => deleteRule(rule, index)}, T.del)), rule.problem));
-  const add = el("button", {className: "main", "data-help": "add-rule", onclick: () => go({name: "rule", index: null})}, T.addRule);
+  const mine = project.rules.map((rule, index) => row(rule.title, rule.problem ? T.notActive : rule.effect, rowActions(rule, index), rule.problem));
   return [
     el("h1", {dir: "auto"}, project.name), el("p", {className: "path", dir: "ltr"}, project.path),
     el("p", {className: "path", dir: "auto", "data-help": "works-in"}, T.worksIn + " " + project.platforms.map(p => APPS[p] || p).join(", ")),
@@ -338,13 +447,13 @@ function drawProject() {
     project.platforms.includes("codex") ? mark("codex") : null, project.platforms.includes("antigravity") ? mark("antigravity") : null,
     drawNote(),
     project.verified ? null : [mark("unverified"), el("div", {className: "note bad", "data-help": "unverified"}, T.unverified)],
-    el("div", {className: "head"}, el("h2", {}, T.yours), mine.length ? add : null),
-    project.unreadable ? [mark("rules-unreadable"), el("div", {className: "note bad", "data-help": "rules-problem"}, project.locked ? T.locked : T.unreadable, el("small", {dir: "ltr"}, project.unreadable))]
-      : mine.length ? [mark("has-rules"), el("ul", {className: "rows", "data-help": "rules-list"}, mine)] : [mark("no-rules"), el("div", {className: "empty"}, el("p", {}, T.noRules), add)],
-    project.shared.length ? [el("div", {className: "head"}, el("h2", {}, T.shared)), el("ul", {className: "rows"}, project.shared.map(([t, e]) => row(t, e)))] : null,
-    project.loose.length ? el("div", {className: "note bad"}, T.loose, project.loose.map(p => el("small", {dir: "ltr"}, p))) : null,
-    project.more.length ? [el("div", {className: "head"}, el("h2", {}, T.more)), el("ul", {className: "rows"}, project.more.map(([t, e]) => row(t, e)))] : null,
-    project.other_problems.length ? el("div", {className: "note bad"}, T.otherProblems, project.other_problems.map(p => el("small", {dir: "ltr"}, p))) : null,
+    el("div", {className: "head"}, el("h2", {}, T.yours), mine.length ? addRule() : null),
+    project.unreadable ? rulesProblem()
+      : mine.length ? [mark("has-rules"), el("ul", {className: "rows", "data-help": "rules-list"}, mine)] : [mark("no-rules"), el("div", {className: "empty"}, el("p", {}, T.noRules), addRule())],
+    project.shared.length ? [el("div", {className: "head"}, el("h2", {}, T.shared), el("button", {className: "link", onclick: () => go({name: "everywhere"})}, T.everywhereChange)), el("ul", {className: "rows"}, project.shared.map(([t, e]) => row(t, e)))] : null,
+    problems(T.loose, project.loose),
+    project.more.length ? [el("div", {className: "head"}, el("h2", {}, T.moreRules)), el("ul", {className: "rows"}, project.more.map(([t, e]) => row(t, e)))] : null,
+    problems(T.otherProblems, project.other_problems),
     el("details", {className: "always", open: true, "data-help": "builtin-rules"}, el("summary", {}, T.always),
       el("ul", {className: "rows"}, project.always.filter(r => !r.removed).map(r => row(r.title, r.text,
         r.removable ? el("div", {className: "actions"}, el("button", {className: "link", "aria-label": `${T.removeRule}: ${r.title}`, onclick: () => setBuiltin(r, false)}, T.removeRule))
@@ -357,8 +466,8 @@ function drawProject() {
 }
 
 async function deleteRule(rule, index) {
-  if (!await confirmed(T.delTitle(rule.title), T.delBody, T.delYes, true)) return;
-  try { await call("delete-rule", {project: project.id, revision: project.revision, index}); note = {text: T.deleted}; } catch (error) { problem(error); }
+  if (!await confirmed(T.delTitle(rule.title), textFor("delBody"), T.delYes, true)) return;
+  try { await call("delete-rule", {project: project.id, revision: project.revision, index}); note = {text: textFor("deleted")}; } catch (error) { problem(error); }
   await go({name: "project"}, true);
 }
 async function setBuiltin(rule, on) {
@@ -395,14 +504,89 @@ function drawAdd() {
       el("div", {className: "buttons"}, el("button", {className: "main", "data-help": "add-button"}, T.addButton)))];
 }
 
+// Markdown as nodes, never as HTML: headings, lists, tables, code blocks and paragraphs.
+const ITEM = /^\s*(?:[-*+]|\d+[.)]) /;
+const isHebrew = text => (text.match(/[\u05d0-\u05ea]/g) || []).length > (text.match(/[A-Za-z]/g) || []).length;
+function document_(text, language) {
+  const out = [], lines = text.split("\n"), rtl = language === "he";
+  for (let i = 0; i < lines.length;) {
+    const line = lines[i], take = test => { const found = []; while (i < lines.length && test(lines[i])) found.push(lines[i++]); return found; };
+    if (!line.trim() || /^-{3,}\s*$/.test(line)) i++;
+    else if (line.startsWith("```")) { i++; out.push(el("pre", {dir: "ltr"}, take(l => !l.startsWith("```")).join("\n"))); i++; }
+    else if (/^#+ /.test(line)) { out.push(el("h3", {}, helpText(line.replace(/^#+ /, "")))); i++; }
+    else if (line.startsWith("|")) out.push(el("table", {}, el("tbody", {}, take(l => l.startsWith("|")).filter(l => !/^[|\s:-]+$/.test(l)).map(l => el("tr", {}, l.replace(/^\||\|\s*$/g, "").split("|").map(c => el("td", {}, helpText(c.trim()))))))));
+    // A list item goes on in the indented lines after it; another item or an empty line ends it.
+    else if (ITEM.test(line)) { i++; const more = take(l => /^\s+\S/.test(l) && !ITEM.test(l)); out.push(el("p", {}, helpText([line.trim().replace(/^[-*+] /, "• "), ...more.map(l => l.trim())].join(" ")))); }
+    else { i++; const more = take(l => l.trim() && !/^(?:#+ |```|\||-{3,}\s*$)/.test(l) && !ITEM.test(l)); out.push(el("p", {}, [line, ...more].flatMap((l, n) => [n ? (/  $/.test([line, ...more][n - 1]) ? el("br") : " ") : null, ...helpText(l.trim().replace(/^> ?/, ""))]))); }
+  }
+  return el("div", {className: "text", dir: rtl ? "rtl" : "ltr", lang: language}, out);
+}
+
+function drawMethod() {
+  if (!method) return [el("h1", {}, T.method), drawNote()];
+  const {own} = method, he = state.language === "he", hebrewDigest = he && method.original_he;
+  if (view.edit) return drawMethodEdit(own ? own.text : hebrewDigest || method.original);
+  const both = (english, translated) => {  // the translation first, and a button for the source
+    if (!he || !translated) return [document_(english, "en")];
+    const holder = el("div", {}, document_(translated, "he")); let source = false;
+    return [holder, el("button", {type: "button", className: "link", onclick: event => { source = !source; holder.replaceChildren(document_(source ? english : translated, source ? "en" : "he")); event.target.textContent = source ? T.inHebrew : T.inEnglish; }}, T.inEnglish)];
+  };
+  const back = async () => {
+    if (!await confirmed(T.digestBackTitle, T.digestBackBody, T.digestBackYes)) return;
+    try { await call("save-method", {text: null, revision: method.revision}); note = {text: T.digestRestored}; } catch (error) { problem(error); }
+    await go({name: "method"}, true);
+  };
+  const [full, ...switcher] = both(method.full, method.full_he);
+  full.classList.add("long"); full.tabIndex = 0;
+  return [
+    el("h1", {}, T.method), el("p", {}, T.methodIntro), drawNote(),
+    el("div", {className: "head"}, el("h2", {}, T.digest)),
+    own ? [mark("own-digest"), el("p", {}, T.digestOwn(own.date))] : method.original ? el("p", {}, T.digestOriginal, hebrewDigest ? " " + T.digestRead : null) : el("div", {className: "note bad"}, T.digestNone),
+    own && own.old ? el("div", {className: "note bad"}, T.digestOld) : null,
+    helpName(el("div", {}, own ? document_(own.text, isHebrew(own.text) ? "he" : "en") : method.original ? both(method.original, method.original_he) : null), "digest"),
+    el("div", {className: "buttons below"},
+      own || method.original ? el("button", {className: "main", "data-help": "digest-edit", onclick: () => go({name: "method", edit: true})}, T.digestEdit) : null,
+      own ? el("button", {"data-help": "digest-back", onclick: back}, T.digestBack) : null),
+    el("details", {className: "always", "data-help": "full-method"}, el("summary", {}, T.full), el("p", {className: "hint"}, T.fullNote), el("p", {className: "path", dir: "ltr"}, method.path), full, switcher),
+  ].flat(3).filter(Boolean);
+}
+
+function drawMethodEdit(start) {
+  const count = el("p", {className: "hint", role: "status"});
+  const text = el("textarea", {className: "tall", id: "digest-text", dir: "auto", "aria-label": T.digestEdit, "data-help": "digest-text", oninput: () => { dirty = true; say(); }});
+  text.value = start;
+  const saveButton = el("button", {className: "main", "data-help": "digest-save"}, T.save);
+  const say = () => { const size = [...text.value.trim()].length, over = size > method.limit; count.textContent = T.digestCount(size, method.limit); count.style.color = over ? "var(--bad)" : ""; saveButton.disabled = over || !size; };
+  const save = async event => {
+    event.preventDefault();
+    saveButton.disabled = text.readOnly = true;  // what is typed meanwhile would be lost
+    try {
+      const done = await call("save-method", {text: text.value, revision: method.revision});
+      dirty = false; note = {text: done.own ? T.digestSaved : T.digestRestored};
+      await go({name: "method"}, true);
+    } catch (error) {
+      problem(error);
+      // Saved from another window meanwhile: keep the text here, and let the next press save it.
+      if (error.code === "changed") { note = {bad: true, text: T.digestChanged}; try { method = await call("method"); } catch { } }
+      text.readOnly = false; say(); showNote();
+    }
+  };
+  say();
+  return [el("h1", {}, T.digestEdit), el("p", {}, T.digestHint),
+    el("form", {onsubmit: save}, el("div", {}, text, count), el("div", {className: "buttons"}, saveButton, el("button", {type: "button", onclick: () => go({name: "method"})}, T.cancel))), drawNote()];
+}
+
 function drawSettings() {
-  const choice = (name, title, names) => el("div", {}, el("label", {for: name}, title),
-    el("select", {id: name, onchange: async event => {
-      try { await call("settings", {[name]: event.target.value}); note = {text: ""}; await go({name: "settings"}, true); note = {text: T.settingsSaved}; } catch (error) { problem(error); }
+  const choice = (name, title, names) => el("div", {}, el("fieldset", {}, el("legend", {}, title), Object.entries(names).map(([value, text]) =>
+    el("label", {className: "radio"}, el("input", {type: "radio", name, value, checked: state.settings[name] === value, onchange: async () => {
+      try { await call("settings", {[name]: value}); note = {text: ""}; await go({name: "settings"}, true); note = {text: T.settingsSaved}; } catch (error) { problem(error); draw(); }  // back to the choice that is in force
       showNote();
-    }}, Object.entries(names).map(([value, text]) => el("option", {value, selected: state.settings[name] === value}, text))));
+      const now = app.querySelector(`input[name="${name}"]:checked`);  // the arrow keys go on from here
+      if (now) now.focus();
+    }}), " ", text))));
   return [el("h1", {}, T.settings), el("p", {className: "hint"}, T.settingsAll), note && note.text ? drawNote() : el("div", {id: "note", role: "status"}),
-    el("form", {onsubmit: e => e.preventDefault()}, helpName(choice("language", T.language, T.languages), "language"), helpName(choice("summary", T.summary, T.summaries), "summary")),
+    el("form", {onsubmit: e => e.preventDefault()}, helpName(choice("language", T.language, T.languages), "language"), helpName(choice("summary", T.summary, T.summaries), "summary"),
+      state.settings.summary === "never" ? null : helpName(choice("ending", T.ending, T.endings), "ending")),
     el("p", {className: "hint foot"}, `${T.version} ${state.version}`)];
 }
 
@@ -525,7 +709,7 @@ function drawRule() {
     const button = event.submitter; if (button) button.disabled = true;
     try {
       const done = await call("save-rule", {project: project.id, revision, index: view.index, ...(raw ? {text: text.value} : {form})});
-      dirty = false; note = {text: done.enforced ? T.saved : T.savedTold};
+      dirty = false; note = {text: textFor(done.enforced ? "saved" : "savedTold")};
       await go({name: "project"}, true);
     } catch (error) {
       if (error.code === "changed") await refresh(); else problem(error);

@@ -136,7 +136,8 @@ def show_rules(project: Path) -> None:
         rules = load_rules(rule_files(installation, Path(info["project_root"])))
         print("\n" + rules_page.as_text(rules, load_settings(installation.home)["summary"],
                                         list(info.get("protected_paths") or []),
-                                        load_builtin_off(installation.home, found[0])))
+                                        load_builtin_off(installation.home, found[0]),
+                                        load_settings(installation.home)["ending"]))
     except (InstallationError, OSError, ValueError) as exc:  # the installation itself is fine
         print(f"The list of rules could not be shown: {exc}")
 

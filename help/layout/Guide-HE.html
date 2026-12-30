@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>מדריך למשתמש MAI 0.5.2</title>
+<title>מדריך למשתמש MAI 0.6.0</title>
 <style>
 body { font: 17px/1.65 "Segoe UI", Arial, sans-serif; color: #1c2430; background: #fff; max-width: 820px; margin: 0 auto; padding: 28px 22px 70px; }
 h1 { font-size: 30px; margin: 0 0 6px; } h2 { font-size: 23px; margin: 46px 0 10px; border-top: 1px solid #dbe1ea; padding-top: 22px; } h3 { font-size: 18px; margin: 24px 0 4px; }
@@ -16,14 +16,14 @@ nav { background: #f5f7fb; border-radius: 8px; padding: 12px 18px; } nav a { mar
 </head>
 <body>
 <h1>מדריך למשתמש MAI</h1>
-<p>לגרסה 0.5.2. <a href="Guide-EN.html">English</a></p>
+<p>לגרסה 0.6.0. <a href="Guide-EN.html">English</a></p>
 <nav>
 <a href="#what">מה MAI עושה</a> <a href="#start">התחלה</a> <a href="#daily">עבודה יומיומית</a> <a href="#rules">כללים משלך</a>
-<a href="#messages">הודעות</a> <a href="#problems">תקלות</a> <a href="#update">עדכון והסרה</a> <a href="#help">שיחת עזרה</a>
+<a href="#ordinary">שיחות רגילות</a> <a href="#messages">הודעות</a> <a href="#problems">תקלות</a> <a href="#update">עדכון והסרה</a> <a href="#help">שיחת עזרה</a>
 </nav>
 
 <h2 id="what">מה MAI עושה</h2>
-<p>אתה ממשיך לעבוד עם Claude, Codex או Gemini (Antigravity) כרגיל. MAI פועל ברקע, רק בתיקיות שהוספת אליו, ועושה חמישה דברים:</p>
+<p>אתה ממשיך לעבוד עם Claude, Codex או Gemini (Antigravity) כרגיל. MAI פועל ברקע, רק בתיקיות שהוספת אליו, ועושה חמישה דברים. בשיחות רגילות באפליקציה של Claude הוא עושה פחות: ראה <a href="#ordinary">שיחות רגילות</a>.</p>
 <ul>
 <li><b>נותן לעוזר שיטת עבודה.</b> בתחילת כל שיחה העוזר קורא את המתודולוגיה PM-001.</li>
 <li><b>דורש בדיקה.</b> אחרי שינוי קבצים העוזר צריך לרשום איך בדק את השינוי.</li>
@@ -31,7 +31,7 @@ nav { background: #f5f7fb; border-radius: 8px; padding: 12px 18px; } nav a { mar
 <li><b>אוכף את הכללים שלך.</b> למשל: כל תשובה מסתיימת בצעד הבא.</li>
 <li><b>שומר את MAI מפני העוזר.</b> העוזר לא יכול לשנות או למחוק את הקבצים של MAI, ושום אישור לא פותח את זה. את הכללים וההגדרות משנים בחלון MAI. תוכנה או פקודה שמשנה אותם בלי לציין אותם בשם לא נתפסת.</li>
 </ul>
-<p>שלושת הראשונים הם כללים מובנים של MAI, ויש גם רביעי: הצעה לשמור סיכום קצר בסוף שיחה. בחלון MAI אפשר להסיר כל אחד מהארבעה מפרויקט, ולהחזיר אותו אחר כך. את הכללים שלך אתה מוסיף, משנה ומוחק שם בעצמך. הכלל ששומר על הקבצים של MAI קבוע.</p>
+<p>שלושת הראשונים הם כללים מובנים של MAI, ויש גם רביעי: הצעה לכתוב משוב וסיכום בסוף שיחה. בחלון MAI אפשר להסיר כל אחד מהארבעה מפרויקט, ולהחזיר אותו אחר כך. את הכללים שלך אתה מוסיף, משנה ומוחק שם בעצמך. הכלל ששומר על הקבצים של MAI קבוע.</p>
 <p class="note">{{a:g.net}}</p>
 
 <h2 id="start">התחלה</h2>
@@ -60,7 +60,8 @@ nav { background: #f5f7fb; border-radius: 8px; padding: 12px 18px; } nav a { mar
 <li>אישור תקף <b>לפעולה אחת</b>, בתור שבו כתבת אותו. אם העוזר צריך עוד פעולה, הוא יבקש שוב.</li>
 <li>לפני שאתה מאשר, קרא מה העוזר עומד לעשות. אם לא ברור, שאל אותו.</li>
 <li>לעקיפה (override) חייבים לכתוב סיבה. אפשר לעקוף כלל שחוסם או כלל שמחזיר לתיקון. כלל שמחכה לאישור לא עוקפים, אלא מאשרים. את מזהה הכלל, למשל MY-001, רואים בחלון MAI: עריכה, עוד פרטים.</li>
-<li>בסוף העבודה כתוב <i>סיימנו להיום</i>. העוזר ישאל אם לשמור סיכום קצר, והשיחה הבאה תתחיל ממנו. אפשר לשנות את זה בהגדרות שבחלון MAI.</li>
+<li>בסוף העבודה כתוב <i>סיימנו להיום</i>. העוזר ישאל אם לכתוב משוב מתודולוגי על השיחה, וסיכום שהשיחה הבאה תתחיל ממנו. בהגדרות שבחלון MAI בוחרים אחד מהם, את שניהם או כלום.</li>
+<li>במסך <b>מתודולוגיה</b> שבחלון MAI מוצגת שיטת העבודה. אפשר לשנות שם את התקציר שהעוזר מקבל, ולהחזיר את המקורי.</li>
 </ul>
 
 <h2 id="rules">כללים משלך</h2>
@@ -108,6 +109,21 @@ nav { background: #f5f7fb; border-radius: 8px; padding: 12px 18px; } nav a { mar
 <li>{{a:q.builtin}}</li>
 </ul>
 
+<h2 id="ordinary">שיחות רגילות ב-Claude</h2>
+<p>{{a:q.ordinary}}</p>
+<ol>
+<li><b>כללים, אם תרצה.</b> בחלון MAI לחץ <b>שיחות רגילות</b> והוסף את הכללים שאתה רוצה בכל הפרויקטים ובשיחות רגילות. בלי כללים העוזר מקבל רק את שיטת העבודה של MAI.</li>
+<li><b>יצירת הקובץ.</b> לחץ <b>יצירת קובץ לשיחות רגילות</b>. הקובץ נשמר בתיקיית ההורדות.</li>
+<li><b>העלאה.</b> באפליקציה של Claude פתח <bdi>Customize</bdi> ואז <bdi>Plugins</bdi>, לחץ <bdi>Add</bdi>, אחר כך <bdi>Upload plugin</bdi>, ובחר את הקובץ. אל תחלץ אותו.</li>
+<li><b>בדיקה.</b> פתח שיחה חדשה. בתשובה הראשונה תופיע השורה ״MAI פעיל בשיחה הזו״, עם מספר הכללים והתאריך.</li>
+</ol>
+<p class="note">הכללים שלך יוצאים אז מהמחשב: הם נשמרים בחשבון Claude שלך ופועלים בענן של Claude. אל תכתוב בהם מידע סודי. MAI עצמו לא שולח דבר.</p>
+<ul>
+<li><b>כשאתה משנה כלל:</b> צור קובץ חדש, מחק ב-Claude את <bdi><code>MAI - my rules</code></bdi>, ורק אחר כך העלה את החדש. החלון מודיע לך כשהכללים השתנו מאז הקובץ האחרון.</li>
+<li>{{a:q.ordinary-less}}</li>
+<li><b>להפסקה:</b> מחק ב-Claude את <bdi><code>MAI - my rules</code></bdi>. הסרת MAI מהמחשב לא מסירה אותו מחשבון Claude שלך.</li>
+</ul>
+
 <h2 id="messages">הודעות של MAI ומה לעשות</h2>
 <table>
 <tr><th>מה אתה רואה</th><th>מה זה אומר</th><th>מה לעשות</th></tr>
@@ -132,6 +148,8 @@ nav { background: #f5f7fb; border-radius: 8px; padding: 12px 18px; } nav a { mar
 <tr><td>ההתקנה אומרת שתיקיית MAI חסרה</td><td>קובץ ה-zip לא חולץ, או שחולץ רק חלק ממנו. לחיצה ימנית על קובץ ה-zip, Extract All (חלץ הכול), ואז <code>Install-MAI.cmd</code> מהתיקייה שחולצה. MAI מביא Python משלו: לא צריך להתקין.</td></tr>
 <tr><td>ההתקנה אומרת לחלץ את הקובץ</td><td>לחיצה ימנית על קובץ ה-zip, ואז Extract All. הרץ מהתיקייה שחולצה.</td></tr>
 <tr><td>MAI הפסיק לעבוד אחרי שינוי ב-Python</td><td>הרץ שוב את <code>Install-MAI.cmd</code>. זה מתקן את כל הפרויקטים.</td></tr>
+<tr><td>{{q:q.ordinary-missing}}</td><td>{{a:q.ordinary-missing}}</td></tr>
+<tr><td>{{q:q.ordinary-old}}</td><td>{{a:q.ordinary-old}}</td></tr>
 <tr><td>{{q:q.not-active}}</td><td>{{a:q.not-active}}</td></tr>
 <tr><td>{{q:q.rule-not-working}}</td><td>{{a:q.rule-not-working}}</td></tr>
 <tr><td>{{q:g.innocent}}</td><td>{{a:g.innocent}}</td></tr>

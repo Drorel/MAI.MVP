@@ -223,8 +223,10 @@ def _texts(loaded: RuleSet) -> dict[str, list[tuple[str, bool]]]:
     return result
 
 
-def changed(text: str, others: list[Path], index: int | None, rule: str | None) -> str:
-    """The file with one rule added (index None), replaced, or deleted (rule None), checked as a whole."""
+def changed(text: str, others: list[Path], index: int | None, rule: str | None,
+            reserved: frozenset[str] = frozenset()) -> str:
+    """The file with one rule added (index None), replaced, or deleted (rule None), checked as a whole.
+    ``reserved``: IDs, in small letters, that rules elsewhere already use."""
     present = blocks(text)
     if index is not None and not 0 <= index < len(present):
         raise RuleProblem("changed")
@@ -235,7 +237,7 @@ def changed(text: str, others: list[Path], index: int | None, rule: str | None) 
         if len(parsed) != 1 or parsed[0].text != rule:
             raise RuleProblem("one-rule")
         taken = {b.id.lower() for i, b in enumerate(present) if i != index}
-        taken |= load_rules(others).ids() | {i for i in _texts(load_rules(others))}
+        taken |= load_rules(others).ids() | {i for i in _texts(load_rules(others))} | reserved
         if parsed[0].id.lower() in taken and (old is None or parsed[0].id.lower() != old.id.lower()):
             raise RuleProblem("id-taken", parsed[0].id)
     if old is None:
@@ -254,6 +256,8 @@ def changed(text: str, others: list[Path], index: int | None, rule: str | None) 
             raise RuleProblem("id-taken" if problem.startswith("duplicate") else "not-read", problem)
         if not any(b.start == start and b.text == rule for b in blocks(new)):
             raise RuleProblem("not-read", parsed[0].id)
+        if parsed[0].id.lower() in (after.ids() - before.ids()) & reserved:
+            raise RuleProblem("id-taken", parsed[0].id)  # the ID was harmless while the rule was told or not read
     touched = {b.lower() for b in ([old.id] if old else []) + ([parsed[0].id] if rule else [])}
     untouched = ({k: v for k, v in _texts(s).items() if k not in touched} for s in (before, after))
     if next(untouched) != next(untouched) or sum(map(bool, now.values())) > sum(map(bool, was.values())):

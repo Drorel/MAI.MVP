@@ -215,7 +215,7 @@ class TextsOfThePackage(Base):
     def test_hebrew_paragraphs_do_not_start_with_a_latin_word(self) -> None:
         """GitHub takes a paragraph's direction from its first letter; a right-to-left mark comes first."""
         code = False
-        for number, line in enumerate((PRODUCT / "docs/he/PM-001-v19-he.md").read_text(encoding="utf-8").split("\n"), 1):
+        for number, line in enumerate((PRODUCT / "mai/digests/he/PM-001-v19-he.md").read_text(encoding="utf-8").split("\n"), 1):
             code ^= line.startswith("```")
             if code or line.startswith(("|", ">")) or not re.search("[\u0590-\u05ff]", line):
                 continue
